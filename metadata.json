@@ -1,0 +1,6 @@
+{
+  "name": "NolSisa",
+  "description": "Layanan ukur, cegah, olah, dan lapor sisa pangan untuk dapur Makan Bergizi Gratis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

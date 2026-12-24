@@ -1,0 +1,396 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tentang - NolSisa</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="5061213d02d0980b===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C2480A',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#A63C06',
+        'on-primary-hover': '#FFFFFF',
+        'primary-bright': '#F47B2A',
+        'on-primary-bright': '#3A2313',
+        'accent': '#FFB72B',
+        'on-accent': '#3A2313',
+        'surface': '#FFF5E4',
+        'on-surface': '#3A2313',
+        'surface-card': '#FFF1D6',
+        'on-surface-card': '#3A2313',
+        'surface-white': '#FFFFFF',
+        'on-surface-white': '#3A2313',
+        'on-surface-muted': '#6B4A35',
+        'outline': '#F6C98D',
+        'outline-subtle': '#EAD8BC',
+        'status-ok': '#5B7F1D',
+        'on-status-ok': '#FFFFFF',
+        'status-ok-bg': '#EFF5E4',
+        'status-warn': '#C0301C',
+        'on-status-warn': '#FFFFFF',
+        'status-warn-bg': '#FCECE9',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['56px', { lineHeight: '64px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-md': ['15px', { lineHeight: '22px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <!-- NAVBAR PUBLIK (identik dengan Beranda; menu Tentang aktif) -->
+  <header class="sticky top-0 z-40 bg-surface-white border-b border-outline">
+    <div class="max-w-[1200px] mx-auto px-6 h-20 flex items-center justify-between gap-6">
+      <a href="../beranda/Beranda.html" class="inline-flex items-center gap-3 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+        <span class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M7 21h10"></path><path d="M12 3v18"></path><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"></path>
+          </svg>
+        </span>
+        <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tracking-tight">NolSisa</span>
+      </a>
+
+      <nav aria-label="Navigasi utama" class="hidden lg:flex items-center gap-7">
+        <a href="../cara-kerja/CaraKerja.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">Cara Kerja</a>
+        <a href="../produk/Produk.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">Produk</a>
+        <a href="../harga/Harga.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">Harga</a>
+        <a href="../dampak/Dampak.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">Dampak</a>
+        <a href="#tentang" aria-current="page" data-design-text-token="label-lg" class="font-label text-label-lg text-primary border-b-2 border-primary py-1 transition-colors duration-state-change">Tentang</a>
+      </nav>
+
+      <div class="hidden md:flex items-center gap-3 shrink-0">
+        <a href="#demo" data-component-id="button-outline" data-component-type="button" data-component-variant="tertiary" class="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-md bg-surface-white border border-primary text-primary font-label text-label-lg hover:bg-surface-card transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Coba Demo</span>
+        </a>
+        <a href="#daftar" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change shadow-sm">
+          <span data-design-text-token="label-lg">Daftar Uji Coba</span>
+        </a>
+      </div>
+
+      <button type="button" aria-label="Buka menu navigasi" class="md:hidden inline-flex items-center justify-center w-12 h-12 rounded-md bg-surface-card border border-outline text-on-surface">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="tentang" class="flex-1">
+
+    <!-- 1. KEPALA HALAMAN KREM #FFF5E4 -->
+    <section class="bg-surface border-b border-outline min-h-[280px] flex items-center py-14">
+      <div class="max-w-[1200px] w-full mx-auto px-6 flex flex-col gap-5">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-primary max-w-4xl text-balance">
+          Kami mulai dari satu pertanyaan: dapur wajib mencatat, dengan alat apa?
+        </h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface max-w-3xl text-pretty">
+          NolSisa dirancang Tim Yapping PoliTickers untuk IGNITE PEKMA XII PKN STAN 2026. Saat ini masih tahap rancangan.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. TIM (Tiga orang sejajar, avatar lingkaran berinisial, hanya nama) -->
+    <section class="py-24 bg-surface-white border-b border-outline">
+      <div class="max-w-[1200px] mx-auto px-6 flex flex-col gap-10">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md-mobile md:text-headline-md text-primary">
+          Tim
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+          <article class="bg-surface-card border border-outline rounded-lg p-6 shadow-sm flex items-center gap-4">
+            <span class="w-14 h-14 rounded-full bg-primary text-on-primary font-headline text-headline-sm flex items-center justify-center shrink-0" aria-hidden="true">NV</span>
+            <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Natalie Valencia br. Tarigan</p>
+          </article>
+
+          <article class="bg-surface-card border border-outline rounded-lg p-6 shadow-sm flex items-center gap-4">
+            <span class="w-14 h-14 rounded-full bg-primary text-on-primary font-headline text-headline-sm flex items-center justify-center shrink-0" aria-hidden="true">NH</span>
+            <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Nawal Hanif Ramadhan</p>
+          </article>
+
+          <article class="bg-surface-card border border-outline rounded-lg p-6 shadow-sm flex items-center gap-4">
+            <span class="w-14 h-14 rounded-full bg-primary text-on-primary font-headline text-headline-sm flex items-center justify-center shrink-0" aria-hidden="true">SK</span>
+            <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Safa Khoirunisa</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. RENCANA LIMA TAHUN (Lima batang naik dari kiri ke kanan) -->
+    <section class="py-24 bg-surface border-b border-outline">
+      <div class="max-w-[1200px] mx-auto px-6 flex flex-col gap-10">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md-mobile md:text-headline-md text-primary">
+            Rencana lima tahun
+          </h2>
+          <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-surface-white border border-outline text-on-surface font-label text-label-md">
+            Rencana, posisi akhir tahun
+          </span>
+        </div>
+
+        <div class="bg-surface-white border border-outline rounded-lg p-6 md:p-10 shadow-sm">
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-6 items-end">
+            <!-- 2027: 50 SPPG -->
+            <div class="flex flex-col gap-3">
+              <div class="h-56 flex items-end">
+                <div class="w-full rounded-t-md bg-accent border border-primary flex items-end justify-center p-2" style="height: 22px;"></div>
+              </div>
+              <div class="pt-3 border-t border-outline flex flex-col gap-1">
+                <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-primary tabular-nums">2027</p>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">50 SPPG</p>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">2 klaster</p>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Tangsel dan perbatasan Kab. Tangerang</p>
+              </div>
+            </div>
+
+            <!-- 2028: 125 SPPG -->
+            <div class="flex flex-col gap-3">
+              <div class="h-56 flex items-end">
+                <div class="w-full rounded-t-md bg-accent border border-primary flex items-end justify-center p-2" style="height: 48px;"></div>
+              </div>
+              <div class="pt-3 border-t border-outline flex flex-col gap-1">
+                <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-primary tabular-nums">2028</p>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">125 SPPG</p>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">5 klaster</p>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Tangerang Raya</p>
+              </div>
+            </div>
+
+            <!-- 2029: 250 SPPG -->
+            <div class="flex flex-col gap-3">
+              <div class="h-56 flex items-end">
+                <div class="w-full rounded-t-md bg-primary-bright border border-primary flex items-end justify-center p-2" style="height: 94px;"></div>
+              </div>
+              <div class="pt-3 border-t border-outline flex flex-col gap-1">
+                <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-primary tabular-nums">2029</p>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">250 SPPG</p>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">10 klaster</p>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Masuk Jakarta</p>
+              </div>
+            </div>
+
+            <!-- 2030: 400 SPPG -->
+            <div class="flex flex-col gap-3">
+              <div class="h-56 flex items-end">
+                <div class="w-full rounded-t-md bg-primary-bright border border-primary flex items-end justify-center p-2" style="height: 150px;"></div>
+              </div>
+              <div class="pt-3 border-t border-outline flex flex-col gap-1">
+                <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-primary tabular-nums">2030</p>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">400 SPPG</p>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">16 klaster</p>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Perluasan Jakarta</p>
+              </div>
+            </div>
+
+            <!-- 2031: 600 SPPG -->
+            <div class="flex flex-col gap-3">
+              <div class="h-56 flex items-end">
+                <div class="w-full rounded-t-md bg-primary flex items-end justify-center p-2" style="height: 224px;"></div>
+              </div>
+              <div class="pt-3 border-t border-outline flex flex-col gap-1">
+                <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-primary tabular-nums">2031</p>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">600 SPPG</p>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">24 klaster</p>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Kabupaten Bogor</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. EKSPANSI HANYA JALAN BILA BUKTI LOLOS (Tiga gerbang pada satu garis waktu) -->
+    <section class="py-24 bg-surface-white">
+      <div class="max-w-[1200px] mx-auto px-6 flex flex-col gap-10">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md-mobile md:text-headline-md text-primary text-balance">
+          Ekspansi hanya jalan bila bukti lolos
+        </h2>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+          <!-- Gerbang 1 -->
+          <article class="bg-surface border border-outline rounded-lg p-6 shadow-sm flex flex-col gap-5 h-full">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-full bg-primary text-on-primary font-label text-label-md flex items-center justify-center shrink-0 tabular-nums">1</span>
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Sebelum pilot, Maret 2027</h3>
+            </div>
+            <div class="flex flex-col gap-4">
+              <div class="bg-surface-white border border-outline rounded-md p-4">
+                <p data-design-text-token="label-md" class="font-label text-label-md text-primary">Lanjut bila</p>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface mt-1">Harga dan tagihan di muka diterima, pos bayar dijawab tertulis.</p>
+              </div>
+              <div class="bg-surface-card border border-outline rounded-md p-4">
+                <p data-design-text-token="label-md" class="font-label text-label-md text-status-warn">Bila gagal</p>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface mt-1">Paket diubah, pilot tidak dimulai.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Gerbang 2 -->
+          <article class="bg-surface border border-outline rounded-lg p-6 shadow-sm flex flex-col gap-5 h-full">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-full bg-primary text-on-primary font-label text-label-md flex items-center justify-center shrink-0 tabular-nums">2</span>
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Akhir pilot, Desember 2027</h3>
+            </div>
+            <div class="flex flex-col gap-4">
+              <div class="bg-surface-white border border-outline rounded-md p-4">
+                <p data-design-text-token="label-md" class="font-label text-label-md text-primary">Lanjut bila</p>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface mt-1">Satu pengawas sanggup 25 SPPG dan mitra untung.</p>
+              </div>
+              <div class="bg-surface-card border border-outline rounded-md p-4">
+                <p data-design-text-token="label-md" class="font-label text-label-md text-status-warn">Bila gagal</p>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface mt-1">Dana tahap berikutnya tidak diminta.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Gerbang 3 -->
+          <article class="bg-surface border border-outline rounded-lg p-6 shadow-sm flex flex-col gap-5 h-full">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-full bg-primary text-on-primary font-label text-label-md flex items-center justify-center shrink-0 tabular-nums">3</span>
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Setiap klaster baru</h3>
+            </div>
+            <div class="flex flex-col gap-4">
+              <div class="bg-surface-white border border-outline rounded-md p-4">
+                <p data-design-text-token="label-md" class="font-label text-label-md text-primary">Lanjut bila</p>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface mt-1">Ada sedikitnya 15 kontrak dan mitra lolos audit.</p>
+              </div>
+              <div class="bg-surface-card border border-outline rounded-md p-4">
+                <p data-design-text-token="label-md" class="font-label text-label-md text-status-warn">Bila gagal</p>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface mt-1">Pembukaan ditunda.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. AJAKAN BERLATAR #A63C06 DENGAN TEKS PUTIH -->
+    <section class="py-24 bg-primary-hover text-on-primary-hover">
+      <div class="max-w-[1200px] mx-auto px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md-mobile md:text-headline-md text-on-primary-hover max-w-2xl text-balance">
+          Kami mengajak BGN, pemerintah daerah, dan pendana membuka akses uji coba.
+        </h2>
+        <a href="#daftar" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center min-h-[48px] px-8 py-3.5 rounded-md bg-accent text-on-accent font-label text-label-lg hover:bg-surface-white transition-colors duration-state-change shadow-sm shrink-0">
+          <span data-design-text-token="label-lg">Daftar Uji Coba</span>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER (#A63C06) IDENTIK DENGAN BERANDA -->
+  <footer class="relative overflow-hidden bg-primary-hover text-on-primary-hover pt-20 pb-12 border-t border-primary-bright">
+    <svg class="pointer-events-none absolute -top-12 -right-12 w-64 h-64 text-accent opacity-20" viewBox="0 0 200 200" fill="currentColor" aria-hidden="true">
+      <circle cx="100" cy="100" r="34"></circle>
+      <g>
+        <ellipse cx="100" cy="24" rx="8" ry="22"></ellipse>
+        <ellipse cx="100" cy="176" rx="8" ry="22"></ellipse>
+        <ellipse cx="24" cy="100" rx="22" ry="8"></ellipse>
+        <ellipse cx="176" cy="100" rx="22" ry="8"></ellipse>
+        <ellipse cx="46" cy="46" rx="8" ry="22" transform="rotate(-45 46 46)"></ellipse>
+        <ellipse cx="154" cy="154" rx="8" ry="22" transform="rotate(-45 154 154)"></ellipse>
+        <ellipse cx="154" cy="46" rx="8" ry="22" transform="rotate(45 154 46)"></ellipse>
+        <ellipse cx="46" cy="154" rx="8" ry="22" transform="rotate(45 46 154)"></ellipse>
+      </g>
+    </svg>
+
+    <div class="relative z-10 max-w-[1200px] mx-auto px-6 flex flex-col gap-10">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+        <div class="md:col-span-5 flex flex-col gap-3">
+          <div class="inline-flex items-center gap-3">
+            <span class="w-10 h-10 rounded-full bg-primary-bright text-on-primary flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M7 21h10"></path><path d="M12 3v18"></path>
+              </svg>
+            </span>
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-primary-hover">NolSisa</span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-surface-card">
+            Timbang sekali, laporan jadi.
+          </p>
+        </div>
+
+        <nav aria-label="Tautan footer" class="md:col-span-7 flex flex-wrap gap-x-8 gap-y-3 md:justify-end">
+          <a href="../cara-kerja/CaraKerja.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-primary-hover hover:text-accent transition-colors duration-state-change">Cara Kerja</a>
+          <a href="../produk/Produk.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-primary-hover hover:text-accent transition-colors duration-state-change">Produk</a>
+          <a href="../harga/Harga.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-primary-hover hover:text-accent transition-colors duration-state-change">Harga</a>
+          <a href="../dampak/Dampak.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-primary-hover hover:text-accent transition-colors duration-state-change">Dampak</a>
+          <a href="#tentang" data-design-text-token="label-lg" class="font-label text-label-lg text-on-primary-hover hover:text-accent transition-colors duration-state-change">Tentang</a>
+          <a href="#demo" data-design-text-token="label-lg" class="font-label text-label-lg text-on-primary-hover hover:text-accent transition-colors duration-state-change">Coba Demo</a>
+          <a href="#daftar" data-design-text-token="label-lg" class="font-label text-label-lg text-on-primary-hover hover:text-accent transition-colors duration-state-change">Daftar Uji Coba</a>
+        </nav>
+      </div>
+
+      <div class="pt-6 border-t border-primary-bright flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <p data-design-text-token="label-sm" class="font-label text-label-sm text-surface-card">
+          Tim Yapping PoliTickers, IGNITE PEKMA XII PKN STAN 2026
+        </p>
+        <p data-design-text-token="label-sm" class="font-label text-label-sm text-surface-card">
+          Tahap rancangan, belum diuji di dapur.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+
+
+</body></html>

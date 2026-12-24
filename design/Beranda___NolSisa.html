@@ -1,0 +1,637 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NolSisa — Timbang Sekali, Laporan Jadi</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="5061213d02d0980b===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C2480A',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#A63C06',
+        'on-primary-hover': '#FFFFFF',
+        'primary-bright': '#F47B2A',
+        'on-primary-bright': '#3A2313',
+        'accent': '#FFB72B',
+        'on-accent': '#3A2313',
+        'surface': '#FFF5E4',
+        'on-surface': '#3A2313',
+        'surface-card': '#FFF1D6',
+        'on-surface-card': '#3A2313',
+        'surface-white': '#FFFFFF',
+        'on-surface-white': '#3A2313',
+        'on-surface-muted': '#6B4A35',
+        'outline': '#F6C98D',
+        'outline-subtle': '#EAD8BC',
+        'status-ok': '#5B7F1D',
+        'on-status-ok': '#FFFFFF',
+        'status-ok-bg': '#EFF5E4',
+        'status-warn': '#C0301C',
+        'on-status-warn': '#FFFFFF',
+        'status-warn-bg': '#FCECE9',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['56px', { lineHeight: '64px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-md': ['15px', { lineHeight: '22px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <!-- NAVBAR PUBLIK -->
+  <header class="sticky top-0 z-40 bg-surface-white border-b border-outline">
+    <div class="max-w-[1200px] mx-auto px-6 h-20 flex items-center justify-between gap-6">
+      <!-- Logo NolSisa -->
+      <a href="#beranda" class="inline-flex items-center gap-3 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+        <span class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M7 21h10"></path><path d="M12 3v18"></path><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"></path>
+          </svg>
+        </span>
+        <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tracking-tight">NolSisa</span>
+      </a>
+
+      <!-- Tautan Navigasi Desktop -->
+      <nav aria-label="Navigasi utama" class="hidden lg:flex items-center gap-7">
+        <a href="#cara-kerja" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">Cara Kerja</a>
+        <a href="#produk" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">Produk</a>
+        <a href="#harga" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">Harga</a>
+        <a href="#dampak" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">Dampak</a>
+        <a href="#tentang" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">Tentang</a>
+      </nav>
+
+      <!-- Tombol Aksi Desktop -->
+      <div class="hidden md:flex items-center gap-3 shrink-0">
+        <!-- COMPONENT: button-outline -->
+        <a href="#demo" data-component-id="button-outline" data-component-type="button" data-component-variant="tertiary" class="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-md bg-surface-white border border-primary text-primary font-label text-label-lg hover:bg-surface-card transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Coba Demo</span>
+        </a>
+        <!-- COMPONENT: button-primary -->
+        <a href="#daftar" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change shadow-sm">
+          <span data-design-text-token="label-lg">Daftar Uji Coba</span>
+        </a>
+      </div>
+
+      <!-- Tombol Menu Ponsel -->
+      <button type="button" aria-label="Buka menu navigasi" class="md:hidden inline-flex items-center justify-center w-12 h-12 rounded-md bg-surface-card border border-outline text-on-surface">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="beranda" class="flex-1">
+
+    <!-- 1. HERO DUA KOLOM -->
+    <section class="relative overflow-hidden bg-gradient-to-b lg:bg-gradient-to-r from-primary-hover via-primary to-primary-bright pt-16 pb-28 md:pt-20 md:pb-32">
+      <!-- Motif Matahari Kelopak Radial di Sudut Kanan Atas (Hanya di Hero & Footer) -->
+      <svg class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 text-accent opacity-30" viewBox="0 0 200 200" fill="currentColor" aria-hidden="true">
+        <circle cx="100" cy="100" r="34"></circle>
+        <g>
+          <ellipse cx="100" cy="24" rx="8" ry="22"></ellipse>
+          <ellipse cx="100" cy="176" rx="8" ry="22"></ellipse>
+          <ellipse cx="24" cy="100" rx="22" ry="8"></ellipse>
+          <ellipse cx="176" cy="100" rx="22" ry="8"></ellipse>
+          <ellipse cx="46" cy="46" rx="8" ry="22" transform="rotate(-45 46 46)"></ellipse>
+          <ellipse cx="154" cy="154" rx="8" ry="22" transform="rotate(-45 154 154)"></ellipse>
+          <ellipse cx="154" cy="46" rx="8" ry="22" transform="rotate(45 154 46)"></ellipse>
+          <ellipse cx="46" cy="154" rx="8" ry="22" transform="rotate(45 46 154)"></ellipse>
+        </g>
+      </svg>
+
+      <div class="relative z-10 max-w-[1200px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <!-- Kolom Kiri (Sisi Gelap, Teks Putih) -->
+        <div class="lg:col-span-6 flex flex-col gap-6">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-primary text-balance">
+            Timbang Sekali, Laporan Jadi
+          </h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-primary max-w-prose text-pretty">
+            Layanan ukur, cegah, olah, dan lapor sisa pangan untuk dapur Makan Bergizi Gratis.
+          </p>
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="#daftar" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 py-3 rounded-md bg-accent text-on-accent font-label text-label-lg hover:bg-surface-white transition-colors duration-state-change shadow-sm">
+              <span data-design-text-token="label-lg">Daftar Uji Coba</span>
+            </a>
+            <a href="#demo" class="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 py-3 rounded-md bg-surface-white text-primary font-label text-label-lg hover:bg-surface-card transition-colors duration-state-change shadow-sm">
+              <span data-design-text-token="label-lg">Coba Demo</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Ompreng di atas timbangan digital "4,9 kg" + Ponsel layar Timbang -->
+        <div class="lg:col-span-6 relative flex items-center justify-center">
+          <div class="relative w-full max-w-[540px]">
+            <!-- Timbangan Digital + Ompreng -->
+            <div class="bg-surface-white border border-outline rounded-lg p-5 shadow-lg">
+              <div class="rounded-md overflow-hidden border border-outline-subtle bg-surface">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCAMXpZAZDvNRzkQxDSbnXyaYVuHITRV089mZoPrBnpUsZnDKAEaYtUQ5YHAyuXv7hJHy3jsfOjTLHAAn6w_8FDCV8w5eVD0TrEZJaE5xVp7z2u6Eg6TYhmgc69cUGolaix928FcmstpgaGOSFiRidKVRs-p1RsQlX9leEKfu9uibH6c3trKh_UTWymXX2ej1SG36-i0ojEpQ56a2YYNnW3BsnZSWnjuXKF6tPfe_DL7Nl44EU2SA" alt="Ompreng baja tahan karat berisi nasi, tumis sayur, telur rebus, dan jeruk di atas timbangan dapur" class="w-full h-64 object-cover" data-stitch-original-src="a25d8f763fd0ddbd===../../images/hero_ompreng.jpg">
+              </div>
+              <!-- Panel Layar Timbangan Digital -->
+              <div class="mt-4 bg-on-surface text-surface-white rounded-md px-5 py-3.5 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-2.5">
+                  <svg class="w-5 h-5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M7 21h10"></path><path d="M12 3v18"></path>
+                  </svg>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-surface-card">Timbangan Digital</span>
+                </div>
+                <span data-design-text-token="headline-md-mobile" class="font-headline text-headline-md-mobile text-accent tabular-nums">4,9 kg</span>
+              </div>
+            </div>
+
+            <!-- Ponsel Layar Timbang (Mengambang di kanan bawah) -->
+            <div class="hidden sm:flex flex-col w-56 bg-surface border-2 border-on-surface rounded-xl shadow-xl overflow-hidden absolute -bottom-8 -right-4">
+              <div class="bg-primary text-on-primary px-4 py-2.5 flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Timbang</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm bg-primary-hover px-2 py-0.5 rounded-full">Bluetooth</span>
+              </div>
+              <div class="p-3.5 flex flex-col gap-3">
+                <div class="bg-surface-white border border-outline rounded-sm p-2.5">
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">SDN Contoh 1</p>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Sayur bening</p>
+                </div>
+                <div class="mx-auto w-24 h-24 rounded-full border-4 border-accent bg-surface-white flex flex-col items-center justify-center">
+                  <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tabular-nums">4,9 kg</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Stabil</span>
+                </div>
+                <div class="w-full py-2 rounded-md bg-primary text-on-primary text-center font-label text-label-md">
+                  Simpan &amp; tare
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Motif Gelombang Lembut Transisi Hero ke Latar Krem -->
+      <svg class="absolute bottom-0 left-0 w-full h-16 md:h-20 text-surface" preserveAspectRatio="none" viewBox="0 0 1440 80" fill="currentColor" aria-hidden="true">
+        <path d="M0,32 C320,80 640,0 960,40 C1200,70 1360,48 1440,32 L1440,80 L0,80 Z"></path>
+      </svg>
+    </section>
+
+    <!-- 2. WAJIB DICATAT, TETAPI BELUM TERUKUR -->
+    <section class="py-24 bg-surface">
+      <div class="max-w-[1200px] mx-auto px-6 flex flex-col gap-10">
+        <div class="max-w-2xl">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md-mobile md:text-headline-md text-primary text-balance">
+            Wajib dicatat, tetapi belum terukur
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+          <!-- Kartu 1 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card border border-outline rounded-lg p-6 shadow-sm flex flex-col justify-between gap-4 h-full">
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md-mobile text-on-surface tabular-nums">27.485</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-card">SPPG beroperasi</p>
+          </article>
+
+          <!-- Kartu 2 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card border border-outline rounded-lg p-6 shadow-sm flex flex-col justify-between gap-4 h-full">
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md-mobile text-on-surface tabular-nums">75,3%</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-card">sisa berasal dari piring penerima</p>
+          </article>
+
+          <!-- Kartu 3 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card border border-outline rounded-lg p-6 shadow-sm flex flex-col justify-between gap-4 h-full">
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md-mobile text-on-surface tabular-nums">187.367 ton</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-card">perkiraan sisa pangan MBG 2025</p>
+          </article>
+
+          <!-- Kartu 4 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card border border-outline rounded-lg p-6 shadow-sm flex flex-col justify-between gap-4 h-full">
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md-mobile text-on-surface tabular-nums">1 Agustus 2026</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-card">open dumping dilarang di seluruh TPA</p>
+          </article>
+        </div>
+
+        <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">
+          Sumber: Kementerian Keuangan dalam Katadata; kajian Bappenas dalam Databoks; Kompas.com
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. SATU LINGKAR, EMPAT LANGKAH (Alur Melingkar) -->
+    <section id="cara-kerja" class="py-24 bg-surface-white border-y border-outline">
+      <div class="max-w-[1200px] mx-auto px-6 flex flex-col items-center gap-12">
+        <div class="text-center max-w-2xl">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md-mobile md:text-headline-md text-primary text-balance">
+            Satu lingkar, empat langkah
+          </h2>
+        </div>
+
+        <!-- Diagram Alur Melingkar Desktop -->
+        <div class="relative w-full max-w-[820px] grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+          <!-- Lingkaran Penghubung (Desktop) -->
+          <svg class="hidden md:block pointer-events-none absolute inset-0 w-full h-full text-outline" viewBox="0 0 820 460" fill="none" aria-hidden="true">
+            <ellipse cx="410" cy="230" rx="250" ry="155" stroke="currentColor" stroke-width="3" stroke-dasharray="8 8"></ellipse>
+          </svg>
+
+          <!-- Kolom Atas Tengah: UKUR -->
+          <div class="md:col-start-2 flex flex-col items-center text-center relative z-10">
+            <div class="bg-surface-card border border-outline rounded-lg p-5 shadow-sm w-full max-w-[260px] flex flex-col items-center gap-2">
+              <span class="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M7 21h10"></path><path d="M12 3v18"></path>
+                </svg>
+              </span>
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">1. Ukur</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Timbang sisa per sekolah dan komponen menu.</p>
+            </div>
+          </div>
+
+          <!-- Baris Tengah: LAPOR (Kiri), PESAN TENGAH, CEGAH (Kanan) -->
+          <div class="md:col-start-1 md:row-start-2 flex flex-col items-center text-center relative z-10">
+            <div class="bg-surface-card border border-outline rounded-lg p-5 shadow-sm w-full max-w-[260px] flex flex-col items-center gap-2">
+              <span class="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M16 13H8"></path><path d="M16 17H8"></path>
+                </svg>
+              </span>
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">4. Lapor</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Laporan bulanan kepatuhan tersusun otomatis.</p>
+            </div>
+          </div>
+
+          <!-- Pesan Tengah Lingkaran -->
+          <div class="md:col-start-2 md:row-start-2 flex flex-col items-center justify-center text-center relative z-10 px-4 py-6">
+            <div class="w-56 h-56 rounded-full bg-accent border-4 border-surface-white shadow-md flex flex-col items-center justify-center p-6 text-center">
+              <p data-design-text-token="label-lg" class="font-headline text-label-lg text-on-accent text-balance">
+                Hasil timbang hari ini memperbaiki menu berikutnya
+              </p>
+            </div>
+          </div>
+
+          <div class="md:col-start-3 md:row-start-2 flex flex-col items-center text-center relative z-10">
+            <div class="bg-surface-card border border-outline rounded-lg p-5 shadow-sm w-full max-w-[260px] flex flex-col items-center gap-2">
+              <span class="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                </svg>
+              </span>
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">2. Cegah</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Ahli gizi meninjau usulan perbaikan menu.</p>
+            </div>
+          </div>
+
+          <!-- Kolom Bawah Tengah: OLAH -->
+          <div class="md:col-start-2 md:row-start-3 flex flex-col items-center text-center relative z-10">
+            <div class="bg-surface-card border border-outline rounded-lg p-5 shadow-sm w-full max-w-[260px] flex flex-col items-center gap-2">
+              <span class="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"></path><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"></path><path d="m14 16-3 3 3 3"></path><path d="M8.293 13.596 7.196 9.5 3.1 10.598"></path><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"></path><path d="m13.378 9.633 4.096 1.098 1.097-4.096"></path>
+                </svg>
+              </span>
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">3. Olah</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Mitra lokal menjemput dan mengolah sisa terpilah.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SIAPA MENDAPAT APA -->
+    <section id="produk" class="py-24 bg-surface">
+      <div class="max-w-[1200px] mx-auto px-6 flex flex-col gap-10">
+        <div class="max-w-2xl">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md-mobile md:text-headline-md text-primary text-balance">
+            Siapa mendapat apa
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+          <!-- SPPG -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-surface-white border border-outline rounded-lg p-6 shadow-sm flex items-start gap-4 h-full">
+            <div class="w-12 h-12 rounded-md bg-surface-card border border-outline flex items-center justify-center text-primary shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+              </svg>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Dapur SPPG</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Punya bukti kepatuhan tanpa menyalin ulang.</p>
+            </div>
+          </article>
+
+          <!-- Ahli Gizi -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-surface-white border border-outline rounded-lg p-6 shadow-sm flex items-start gap-4 h-full">
+            <div class="w-12 h-12 rounded-md bg-surface-card border border-outline flex items-center justify-center text-primary shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path>
+              </svg>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Ahli Gizi</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Mengubah menu dengan angka.</p>
+            </div>
+          </article>
+
+          <!-- Siswa -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-surface-white border border-outline rounded-lg p-6 shadow-sm flex items-start gap-4 h-full">
+            <div class="w-12 h-12 rounded-md bg-surface-card border border-outline flex items-center justify-center text-primary shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path>
+              </svg>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Siswa Penerima</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Mendapat menu yang benar-benar habis dimakan.</p>
+            </div>
+          </article>
+
+          <!-- Mitra Lokal -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-surface-white border border-outline rounded-lg p-6 shadow-sm flex items-start gap-4 h-full">
+            <div class="w-12 h-12 rounded-md bg-surface-card border border-outline flex items-center justify-center text-primary shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 17h4V5H2v12h3"></path><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"></path><path d="M14 17h1"></path><circle cx="7.5" cy="17.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle>
+              </svg>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Mitra Lokal</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Menerima pasokan terpilah dan imbalan.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CUPLIKAN DASBOR LEBAR -->
+    <section id="demo" class="py-24 bg-surface-white border-y border-outline">
+      <div class="max-w-[1200px] mx-auto px-6 flex flex-col gap-8">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md-mobile md:text-headline-md text-primary">
+            Tampilan kerja dapur dan ahli gizi
+          </h2>
+          <!-- COMPONENT: badge-warning -->
+          <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent text-on-accent font-label text-label-md">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path>
+            </svg>
+            <span data-design-text-token="label-md">Contoh tampilan, bukan data lapangan</span>
+          </span>
+        </div>
+
+        <!-- Bingkai Pratinjau Dasbor -->
+        <div class="bg-surface border border-outline rounded-lg shadow-md overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          <!-- Sidebar Mini -->
+          <aside class="lg:col-span-3 bg-surface-card border-b lg:border-b-0 lg:border-r border-outline p-6 flex flex-col justify-between gap-6">
+            <div class="flex flex-col gap-6">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M12 3v18"></path>
+                  </svg>
+                </span>
+                <span data-design-text-token="label-lg" class="font-headline text-label-lg text-on-surface">NolSisa</span>
+              </div>
+              <nav aria-label="Menu pratinjau dasbor" class="flex flex-col gap-2">
+                <div class="px-3.5 py-2.5 rounded-md bg-primary text-on-primary font-label text-label-md">Dasbor Ahli Gizi</div>
+                <div class="px-3.5 py-2.5 rounded-md text-on-surface font-label text-label-md">Laporan Bulanan</div>
+                <div class="px-3.5 py-2.5 rounded-md text-on-surface font-label text-label-md">Semua Dapur</div>
+              </nav>
+            </div>
+            <div class="pt-4 border-t border-outline">
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Peran aktif</p>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Ahli Gizi SPPG</p>
+            </div>
+          </aside>
+
+          <!-- Konten Utama Dasbor -->
+          <div class="lg:col-span-9 p-6 md:p-8 flex flex-col gap-6 bg-surface-white">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Dasbor Ahli Gizi</h3>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">12 sekolah, minggu ke-3</p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-white border border-status-ok text-status-ok font-label text-label-md">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5"></path>
+                </svg>
+                <span>Laporan siap kirim</span>
+              </span>
+            </div>
+
+            <!-- 4 Metrik Ringkas -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div class="bg-surface-card border border-outline rounded-md p-4">
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Tingkat sisa</p>
+                <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tabular-nums mt-1">18%</p>
+              </div>
+              <div class="bg-surface-card border border-outline rounded-md p-4">
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Banding awal</p>
+                <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tabular-nums mt-1">-4 poin</p>
+              </div>
+              <div class="bg-surface-card border border-outline rounded-md p-4">
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Ke mitra</p>
+                <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tabular-nums mt-1">92 kg</p>
+              </div>
+              <div class="bg-surface-card border border-outline rounded-md p-4">
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Ke TPA</p>
+                <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tabular-nums mt-1">0 kg</p>
+              </div>
+            </div>
+
+            <!-- Grafik Batang + Usulan -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+              <div class="md:col-span-7 bg-surface border border-outline rounded-md p-5 flex flex-col gap-4">
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Komponen paling bersisa (batas 38%)</p>
+                <div class="flex flex-col gap-3">
+                  <div class="flex flex-col gap-1">
+                    <div class="flex justify-between text-label-md font-label">
+                      <span class="text-on-surface">Sayur bening (ditandai)</span>
+                      <span class="text-status-warn tabular-nums">41%</span>
+                    </div>
+                    <div class="w-full h-3 rounded-full bg-surface-white border border-outline overflow-hidden">
+                      <div class="h-full bg-status-warn rounded-full" style="width: 41%"></div>
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <div class="flex justify-between text-label-md font-label">
+                      <span class="text-on-surface">Ikan pindang</span>
+                      <span class="text-on-surface tabular-nums">27%</span>
+                    </div>
+                    <div class="w-full h-3 rounded-full bg-surface-white border border-outline overflow-hidden">
+                      <div class="h-full bg-primary-bright rounded-full" style="width: 27%"></div>
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <div class="flex justify-between text-label-md font-label">
+                      <span class="text-on-surface">Buah potong</span>
+                      <span class="text-on-surface tabular-nums">15%</span>
+                    </div>
+                    <div class="w-full h-3 rounded-full bg-surface-white border border-outline overflow-hidden">
+                      <div class="h-full bg-accent rounded-full" style="width: 15%"></div>
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <div class="flex justify-between text-label-md font-label">
+                      <span class="text-on-surface">Nasi</span>
+                      <span class="text-on-surface tabular-nums">12%</span>
+                    </div>
+                    <div class="w-full h-3 rounded-full bg-surface-white border border-outline overflow-hidden">
+                      <div class="h-full bg-accent rounded-full" style="width: 12%"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="md:col-span-5 bg-surface-card border border-outline rounded-md p-5 flex flex-col justify-between gap-4">
+                <div class="flex flex-col gap-2">
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Usulan minggu ini</p>
+                  <p data-design-text-token="label-lg" class="font-headline text-label-lg text-on-surface">Ganti sayur bening dengan tumis buncis-wortel (gizi setara)</p>
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted text-balance">Ditandai di 9 dari 12 sekolah, dua siklus menu.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                  <button type="button" class="inline-flex items-center justify-center px-4 py-2 rounded-md bg-primary text-on-primary font-label text-label-md">Setujui</button>
+                  <button type="button" class="inline-flex items-center justify-center px-4 py-2 rounded-md bg-surface-white border border-outline text-on-surface font-label text-label-md shrink-0">Lihat perhitungan</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. AJAKAN (CTA) -->
+    <section id="daftar" class="py-24 bg-surface">
+      <div class="max-w-[1200px] mx-auto px-6">
+        <div class="bg-surface-card border border-outline rounded-lg p-10 md:p-14 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+          <div class="flex flex-col gap-3 max-w-xl">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md-mobile md:text-headline-md text-primary text-balance">
+              Mulai dari audit sisa gratis
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+              Kami membantu menimbang bersama tim dapur dan menyusun laporan satu halaman tanpa kewajiban berlangganan.
+            </p>
+          </div>
+          <a href="#daftar-form" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 min-h-[48px] px-8 py-3.5 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change shadow-sm shrink-0">
+            <span data-design-text-token="label-lg">Daftar Uji Coba</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER (#A63C06) DENGAN MOTIF MATAHARI & GELOMBANG -->
+  <footer class="relative overflow-hidden bg-primary-hover text-on-primary-hover pt-20 pb-12">
+    <!-- Motif Gelombang Lembut di Puncak Footer -->
+    <svg class="absolute top-0 left-0 w-full h-10 text-surface" preserveAspectRatio="none" viewBox="0 0 1440 40" fill="currentColor" aria-hidden="true">
+      <path d="M0,0 L1440,0 L1440,16 C1120,44 720,-4 360,24 C180,38 60,28 0,16 Z"></path>
+    </svg>
+
+    <!-- Motif Matahari Kelopak Radial di Sudut Kanan Atas Footer -->
+    <svg class="pointer-events-none absolute -top-12 -right-12 w-64 h-64 text-accent opacity-20" viewBox="0 0 200 200" fill="currentColor" aria-hidden="true">
+      <circle cx="100" cy="100" r="34"></circle>
+      <g>
+        <ellipse cx="100" cy="24" rx="8" ry="22"></ellipse>
+        <ellipse cx="100" cy="176" rx="8" ry="22"></ellipse>
+        <ellipse cx="24" cy="100" rx="22" ry="8"></ellipse>
+        <ellipse cx="176" cy="100" rx="22" ry="8"></ellipse>
+        <ellipse cx="46" cy="46" rx="8" ry="22" transform="rotate(-45 46 46)"></ellipse>
+        <ellipse cx="154" cy="154" rx="8" ry="22" transform="rotate(-45 154 154)"></ellipse>
+        <ellipse cx="154" cy="46" rx="8" ry="22" transform="rotate(45 154 46)"></ellipse>
+        <ellipse cx="46" cy="154" rx="8" ry="22" transform="rotate(45 46 154)"></ellipse>
+      </g>
+    </svg>
+
+    <div class="relative z-10 max-w-[1200px] mx-auto px-6 flex flex-col gap-10">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+        <div class="md:col-span-5 flex flex-col gap-3">
+          <div class="inline-flex items-center gap-3">
+            <span class="w-10 h-10 rounded-full bg-primary-bright text-on-primary flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M7 21h10"></path><path d="M12 3v18"></path>
+              </svg>
+            </span>
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-primary-hover">NolSisa</span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-surface-card">
+            Timbang sekali, laporan jadi.
+          </p>
+        </div>
+
+        <nav aria-label="Tautan footer" class="md:col-span-7 flex flex-wrap gap-x-8 gap-y-3 md:justify-end">
+          <a href="#cara-kerja" data-design-text-token="label-lg" class="font-label text-label-lg text-on-primary-hover hover:text-accent transition-colors duration-state-change">Cara Kerja</a>
+          <a href="#produk" data-design-text-token="label-lg" class="font-label text-label-lg text-on-primary-hover hover:text-accent transition-colors duration-state-change">Produk</a>
+          <a href="#harga" data-design-text-token="label-lg" class="font-label text-label-lg text-on-primary-hover hover:text-accent transition-colors duration-state-change">Harga</a>
+          <a href="#dampak" data-design-text-token="label-lg" class="font-label text-label-lg text-on-primary-hover hover:text-accent transition-colors duration-state-change">Dampak</a>
+          <a href="#tentang" data-design-text-token="label-lg" class="font-label text-label-lg text-on-primary-hover hover:text-accent transition-colors duration-state-change">Tentang</a>
+          <a href="#demo" data-design-text-token="label-lg" class="font-label text-label-lg text-on-primary-hover hover:text-accent transition-colors duration-state-change">Coba Demo</a>
+          <a href="#daftar" data-design-text-token="label-lg" class="font-label text-label-lg text-on-primary-hover hover:text-accent transition-colors duration-state-change">Daftar Uji Coba</a>
+        </nav>
+      </div>
+
+      <div class="pt-6 border-t border-primary-bright flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <p data-design-text-token="label-sm" class="font-label text-label-sm text-surface-card">
+          Tim Yapping PoliTickers, IGNITE PEKMA XII PKN STAN 2026
+        </p>
+        <p data-design-text-token="label-sm" class="font-label text-label-sm text-surface-card">
+          Tahap rancangan, belum diuji di dapur.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+
+
+</body></html>
