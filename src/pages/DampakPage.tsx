@@ -4,6 +4,7 @@ import {
   BUKTI_STUDI,
   DAMPAK,
   formatDesimal,
+  formatNilaiPanganDariJuta,
   formatRibuan,
   formatRupiah,
 } from '../config/angka';
@@ -167,7 +168,7 @@ export const DampakPage: React.FC = () => {
                 <div className="bg-surface-white border border-outline rounded-md p-4">
                   <p className="font-label text-label-sm text-on-surface-muted">Nilai pangan</p>
                   <p className="font-headline text-headline-sm text-on-surface tabular-nums mt-1">
-                    {formatRupiah(Math.round(nilaiJuta))} juta
+                    {formatNilaiPanganDariJuta(nilaiJuta)}
                   </p>
                 </div>
               </div>

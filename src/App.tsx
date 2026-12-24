@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ScrollToTop } from './components/ScrollToTop';
@@ -11,6 +11,7 @@ import { DampakPage } from './pages/DampakPage';
 import { TentangPage } from './pages/TentangPage';
 import { DaftarPage } from './pages/DaftarPage';
 import { DemoPage } from './pages/DemoPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 
 const PAGE_TITLES: Record<string, string> = {
   '/': 'NolSisa — Timbang Sekali, Laporan Jadi',
@@ -27,7 +28,7 @@ export default function App() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    document.title = PAGE_TITLES[pathname] ?? 'NolSisa — Timbang Sekali, Laporan Jadi';
+    document.title = PAGE_TITLES[pathname] ?? '404 — Halaman Tidak Ditemukan - NolSisa';
   }, [pathname]);
 
   return (
@@ -45,7 +46,7 @@ export default function App() {
           <Route path="/tentang" element={<TentangPage />} />
           <Route path="/daftar" element={<DaftarPage />} />
           <Route path="/demo" element={<DemoPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
 

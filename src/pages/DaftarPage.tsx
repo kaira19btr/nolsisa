@@ -40,6 +40,39 @@ function saveSubmissions(items: TrialSubmission[]) {
   }
 }
 
+/**
+ * Memvalidasi dan menormalkan nomor telepon Indonesia.
+ * Wajib diawali 08 atau +628 dan berisi 10–13 angka setelah diubah ke format 08.
+ */
+export function normalisasiTeleponIndonesia(
+  raw: string
+): { valid: boolean; normalized: string; error: string } {
+  const cleaned = raw.trim().replace(/[\s\-()]/g, '');
+  if (!cleaned) {
+    return {
+      valid: false,
+      normalized: '',
+      error: 'Nomor telepon wajib diisi (diawali 08 atau +628).',
+    };
+  }
+  if (!/^(?:08|\+628)\d+$/.test(cleaned)) {
+    return {
+      valid: false,
+      normalized: '',
+      error: 'Nomor telepon harus diawali 08 atau +628 dan hanya berisi angka.',
+    };
+  }
+  const normalized = cleaned.startsWith('+628') ? `08${cleaned.slice(4)}` : cleaned;
+  if (normalized.length < 10 || normalized.length > 13) {
+    return {
+      valid: false,
+      normalized: '',
+      error: 'Nomor telepon harus terdiri dari 10 sampai 13 angka (dalam format 08).',
+    };
+  }
+  return { valid: true, normalized, error: '' };
+}
+
 export const DaftarPage: React.FC = () => {
   const [namaDapur, setNamaDapur] = useState('');
   const [namaKontak, setNamaKontak] = useState('');
@@ -49,6 +82,7 @@ export const DaftarPage: React.FC = () => {
   const [telepon, setTelepon] = useState('');
   const [email, setEmail] = useState('');
   const [catatan, setCatatan] = useState('');
+  const [setujuData, setSetujuData] = useState(false);
   const [error, setError] = useState('');
   const [lastSubmitted, setLastSubmitted] = useState<TrialSubmission | null>(null);
   const [submissions, setSubmissions] = useState<TrialSubmission[]>([]);
@@ -64,6 +98,22 @@ export const DaftarPage: React.FC = () => {
       return;
     }
 
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('Format email belum valid.');
+      return;
+    }
+
+    const cekTelepon = normalisasiTeleponIndonesia(telepon);
+    if (!cekTelepon.valid) {
+      setError(cekTelepon.error);
+      return;
+    }
+
+    if (!setujuData) {
+      setError('Mohon centang persetujuan penggunaan data sebelum mengirim pendaftaran.');
+      return;
+    }
+
     const record: TrialSubmission = {
       id: `NS-${Date.now().toString(36).toUpperCase()}`,
       namaDapur: namaDapur.trim(),
@@ -71,9 +121,10 @@ export const DaftarPage: React.FC = () => {
       peran,
       kota: kota.trim(),
       jumlahSekolah: Math.max(1, jumlahSekolah),
-      telepon: telepon.trim(),
+      telepon: cekTelepon.normalized,
       email: email.trim(),
       catatan: catatan.trim(),
+      setujuData: true,
       createdAt: new Date().toLocaleDateString('id-ID', {
         day: 'numeric',
         month: 'long',
@@ -92,6 +143,7 @@ export const DaftarPage: React.FC = () => {
     setTelepon('');
     setEmail('');
     setCatatan('');
+    setSetujuData(false);
     setJumlahSekolah(12);
   };
 
@@ -141,12 +193,11 @@ export const DaftarPage: React.FC = () => {
                 </span>
                 <div className="flex flex-col gap-1 min-w-0">
                   <p className="font-label text-label-lg text-on-surface">
-                    Pendaftaran tercatat untuk {lastSubmitted.namaDapur}
+                    Versi demo: data tersimpan di perangkat ini dan belum terkirim ke tim.
                   </p>
                   <p className="font-body text-body-md text-on-surface-muted">
-                    Kode referensi lokal: <span className="font-mono">{lastSubmitted.id}</span>.
-                    Terima kasih, {lastSubmitted.namaKontak}. Data disimpan di peramban ini karena
-                    NolSisa masih dalam tahap rancangan.
+                    Kode referensi lokal: <span className="font-mono">{lastSubmitted.id}</span> ·{' '}
+                    {lastSubmitted.namaDapur} ({lastSubmitted.namaKontak}).
                   </p>
                 </div>
               </div>
@@ -156,7 +207,7 @@ export const DaftarPage: React.FC = () => {
               Data dapur atau instansi
             </h2>
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
               {error && (
                 <div
                   role="alert"
@@ -248,14 +299,15 @@ export const DaftarPage: React.FC = () => {
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="daftar-telepon" className="font-label text-label-md text-on-surface">
-                    Nomor telepon
+                    Nomor telepon *
                   </label>
                   <input
                     id="daftar-telepon"
                     type="tel"
+                    required
                     value={telepon}
                     onChange={(e) => setTelepon(e.target.value)}
-                    placeholder="08xx-xxxx-xxxx"
+                    placeholder="08xx atau +628xx"
                     className="w-full min-h-[48px] px-4 py-2.5 rounded-md bg-surface border border-outline text-on-surface font-body text-body-md placeholder:text-on-surface-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
@@ -289,9 +341,29 @@ export const DaftarPage: React.FC = () => {
                 />
               </div>
 
-              <p className="font-label text-label-sm text-on-surface-muted">
-                Formulir berjalan secara lokal di peramban Anda (tanpa pengiriman ke server luar).
-              </p>
+              <div className="flex flex-col gap-2">
+                <label
+                  htmlFor="daftar-setuju"
+                  className="flex items-start gap-3 cursor-pointer select-none"
+                >
+                  <input
+                    id="daftar-setuju"
+                    type="checkbox"
+                    required
+                    checked={setujuData}
+                    onChange={(e) => setSetujuData(e.target.checked)}
+                    className="mt-1 h-4 w-4 shrink-0 rounded border-outline accent-primary cursor-pointer"
+                  />
+                  <span className="font-body text-body-md text-on-surface">
+                    Saya menyetujui penggunaan data ini untuk keperluan simulasi dan tindak lanjut
+                    uji coba NolSisa. *
+                  </span>
+                </label>
+                <p className="font-label text-label-sm text-on-surface-muted pl-7">
+                  Versi demo: data hanya tersimpan di perangkat ini (tanpa pengiriman ke server
+                  luar).
+                </p>
+              </div>
 
               <div className="flex flex-wrap items-center gap-4 pt-2">
                 <button

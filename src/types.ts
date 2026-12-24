@@ -8,6 +8,7 @@ export interface TrialSubmission {
   telepon: string;
   email: string;
   catatan: string;
+  setujuData?: boolean;
   createdAt: string;
 }
 

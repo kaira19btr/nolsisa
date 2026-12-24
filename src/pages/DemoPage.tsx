@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -6,10 +6,12 @@ import {
   Check,
   Info,
   RefreshCw,
+  RotateCcw,
   Scale,
   Trash2,
   Wifi,
   WifiOff,
+  X,
 } from 'lucide-react';
 import {
   DATA_CONTOH,
@@ -17,119 +19,296 @@ import {
   RUMUS_SISA,
   formatDesimal,
 } from '../config/angka';
+import {
+  DemoRole,
+  DemoState,
+  WeighingEntry,
+  computeTingkatSisa,
+  getExtraSyncedWeightKg,
+  loadDemoState,
+  resetDemoState,
+  saveDemoState,
+  syncPendingEntries,
+} from '../data/demoStore';
 import { CalculationModal } from '../components/CalculationModal';
 import { ScaleLogoIcon } from '../components/Navbar';
 
-type DemoRole = 'petugas' | 'ahli-gizi' | 'mitra' | 'yayasan';
-
-interface WeighingEntry {
-  id: string;
-  sekolah: string;
-  komponen: string;
-  beratKg: number;
-  waktu: string;
-  foto: boolean;
-  terkirim: boolean;
-}
-
-const SEKOLAH_OPTIONS = ['SDN Contoh 1', 'SDN Contoh 2', 'SDN Contoh 3', 'SMPN Contoh 1'];
-const KOMPONEN_OPTIONS = ['Sayur bening', 'Ikan pindang', 'Buah potong', 'Nasi'];
-
-const INITIAL_ENTRIES: WeighingEntry[] = [
-  {
-    id: 'T-01',
-    sekolah: 'SDN Contoh 1',
-    komponen: 'Sayur bening',
-    beratKg: RUMUS_SISA.contohBeratSisaKg,
-    waktu: '12:14',
-    foto: true,
-    terkirim: false,
-  },
-  {
-    id: 'T-02',
-    sekolah: 'SDN Contoh 1',
-    komponen: 'Ikan pindang',
-    beratKg: 3.2,
-    waktu: '12:16',
-    foto: false,
-    terkirim: false,
-  },
-  {
-    id: 'T-03',
-    sekolah: 'SDN Contoh 2',
-    komponen: 'Buah potong',
-    beratKg: 1.8,
-    waktu: '12:20',
-    foto: false,
-    terkirim: false,
-  },
-];
+const SEKOLAH_OPTIONS = Object.keys(DATA_CONTOH.porsiPerSekolah);
+const KOMPONEN_OPTIONS = Object.keys(DATA_CONTOH.beratStandarGram);
 
 export const DemoPage: React.FC = () => {
   const [role, setRole] = useState<DemoRole>('ahli-gizi');
-  const [proposalDecision, setProposalDecision] = useState<'none' | 'approved' | 'rejected'>('none');
+  const [demoState, setDemoState] = useState<DemoState>(() => loadDemoState());
   const [calcOpen, setCalcOpen] = useState(false);
+  const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
 
-  // State simulasi petugas dapur
-  const [offlineMode, setOfflineMode] = useState(true);
+  // State input petugas dapur (mulai dari 0 kg)
   const [sekolah, setSekolah] = useState(SEKOLAH_OPTIONS[0]);
-  const [komponen, setKomponen] = useState(KOMPONEN_OPTIONS[0]);
-  const [beratKg, setBeratKg] = useState<number>(RUMUS_SISA.contohBeratSisaKg);
+  const [komponen, setKomponen] = useState('Sayur bening');
+  const [beratKg, setBeratKg] = useState<number>(0);
   const [fotoLampiran, setFotoLampiran] = useState(false);
-  const [entries, setEntries] = useState<WeighingEntry[]>(INITIAL_ENTRIES);
   const [petugasNotif, setPetugasNotif] = useState('');
 
-  // State simulasi mitra (cocokkan berat serah terima)
-  const [beratDiserahkan, setBeratDiserahkan] = useState<number>(
-    DATA_CONTOH.serahTerimaContoh.diserahkanKg
+  // State input alasan penolakan ahli gizi
+  const [rejectFormOpen, setRejectFormOpen] = useState(false);
+  const [rejectReasonDraft, setRejectReasonDraft] = useState(
+    demoState.proposalDecision.status === 'rejected' ? demoState.proposalDecision.reason : ''
   );
-  const [beratDiterima, setBeratDiterima] = useState<number>(
-    DATA_CONTOH.serahTerimaContoh.diterimaKg
-  );
-  const [mitraStatusTersimpan, setMitraStatusTersimpan] = useState(false);
+  const [rejectError, setRejectError] = useState('');
 
+  // State form serah terima mitra
+  const [serahInput, setSerahInput] = useState<string>(
+    String(demoState.handover.diserahkanKg)
+  );
+  const [terimaInput, setTerimaInput] = useState<string>(
+    String(demoState.handover.diterimaKg)
+  );
+  const [catatanPengawas, setCatatanPengawas] = useState<string>(
+    demoState.handover.catatanPengawas
+  );
+  const [mitraError, setMitraError] = useState('');
+  const [mitraSavedMsg, setMitraSavedMsg] = useState('');
+  const serahInputRef = useRef<HTMLInputElement>(null);
+
+  // Simpan setiap perubahan state demo ke localStorage
+  useEffect(() => {
+    saveDemoState(demoState);
+  }, [demoState]);
+
+  // Tutup modal konfirmasi reset saat Escape ditekan
+  useEffect(() => {
+    if (!resetConfirmOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setResetConfirmOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [resetConfirmOpen]);
+
+  const { offlineMode, entries, proposalDecision, handover } = demoState;
   const pendingSyncCount = entries.filter((e) => !e.terkirim).length;
+  const syncedEntries = entries.filter((e) => e.terkirim);
   const totalTercatatKg = entries.reduce((sum, e) => sum + e.beratKg, 0);
+  const extraSyncedKg = getExtraSyncedWeightKg(entries);
+  const dapurATotalKg = DATA_CONTOH.laporanBulanan.totalTimbanganKg + extraSyncedKg;
 
+  // Hitung selisih serah terima secara langsung
+  const parsedSerah = serahInput.trim() === '' ? NaN : Number(serahInput);
+  const parsedTerima = terimaInput.trim() === '' ? NaN : Number(terimaInput);
+  const serahValid = !Number.isNaN(parsedSerah) && parsedSerah > 0;
+  const terimaValid = !Number.isNaN(parsedTerima) && parsedTerima >= 0;
+  const selisihKg = serahValid && terimaValid ? Math.abs(parsedSerah - parsedTerima) : 0;
+  const selisihPersen = serahValid && terimaValid ? (selisihKg / parsedSerah) * 100 : 0;
+  const selisihMelebihiBatas =
+    serahValid && terimaValid && selisihPersen > OPERASI.batasSelisihTimbangPersen;
+
+  const showPetugasNotif = (message: string) => {
+    setPetugasNotif(message);
+    window.setTimeout(() => {
+      setPetugasNotif((current) => (current === message ? '' : current));
+    }, 3000);
+  };
+
+  // Simpan & tare: simpan catatan baru dan reset bacaan timbangan + slider ke 0
   const handleSaveEntry = () => {
+    if (beratKg <= 0) return;
+
     const now = new Date();
     const waktu = `${String(now.getHours()).padStart(2, '0')}:${String(
       now.getMinutes()
     ).padStart(2, '0')}`;
+    const savedWeight = Number(beratKg.toFixed(1));
+    const uniqueId = `T-${Date.now().toString(36)}-${Math.random()
+      .toString(36)
+      .slice(2, 6)
+      .toUpperCase()}`;
+
     const newEntry: WeighingEntry = {
-      id: `T-${String(entries.length + 1).padStart(2, '0')}`,
+      id: uniqueId,
       sekolah,
       komponen,
-      beratKg,
+      beratKg: savedWeight,
       waktu,
       foto: fotoLampiran,
       terkirim: !offlineMode,
+      isDefault: false,
     };
-    setEntries((prev) => [newEntry, ...prev]);
+
+    setDemoState((prev) => ({
+      ...prev,
+      entries: [newEntry, ...prev.entries],
+    }));
+
+    setBeratKg(0);
     setFotoLampiran(false);
-    setPetugasNotif(
+
+    showPetugasNotif(
       offlineMode
-        ? `Tersimpan luring (${formatDesimal(beratKg)} kg). Timbangan direset ke 0,0 kg.`
-        : `Tersimpan dan terkirim (${formatDesimal(beratKg)} kg).`
+        ? `Tersimpan luring (${formatDesimal(savedWeight)} kg). Timbangan direset ke 0 kg.`
+        : `Tersimpan dan terkirim (${formatDesimal(savedWeight)} kg). Timbangan direset ke 0 kg.`
     );
-    window.setTimeout(() => setPetugasNotif(''), 2500);
   };
 
+  // Alihkan mode luring <-> daring; saat kembali daring, sinkronkan tepat satu kali
+  const handleToggleOfflineMode = () => {
+    if (offlineMode) {
+      const { nextEntries, syncedCount } = syncPendingEntries(entries);
+      setDemoState((prev) => ({
+        ...prev,
+        offlineMode: false,
+        entries: nextEntries,
+      }));
+      if (syncedCount > 0) {
+        showPetugasNotif(
+          `Mode daring aktif. ${syncedCount} catatan luring terkirim tepat satu kali.`
+        );
+      } else {
+        showPetugasNotif('Mode daring aktif.');
+      }
+    } else {
+      setDemoState((prev) => ({
+        ...prev,
+        offlineMode: true,
+      }));
+      showPetugasNotif('Mode luring aktif. Catatan baru akan mengantre di perangkat.');
+    }
+  };
+
+  // Tombol sinkronkan manual (nonaktif selama mode luring)
   const handleSyncEntries = () => {
-    setEntries((prev) => prev.map((e) => ({ ...e, terkirim: true })));
-    setPetugasNotif('Semua antrean luring telah tersinkron.');
-    window.setTimeout(() => setPetugasNotif(''), 2500);
+    if (offlineMode) return;
+    const { nextEntries, syncedCount } = syncPendingEntries(entries);
+    if (syncedCount === 0) return;
+    setDemoState((prev) => ({
+      ...prev,
+      entries: nextEntries,
+    }));
+    showPetugasNotif(`${syncedCount} catatan berhasil disinkronkan.`);
   };
 
   const handleDeleteEntry = (id: string) => {
-    setEntries((prev) => prev.filter((e) => e.id !== id));
+    setDemoState((prev) => ({
+      ...prev,
+      entries: prev.entries.filter((e) => e.id !== id),
+    }));
   };
 
-  const selisihKg = Math.abs(beratDiserahkan - beratDiterima);
-  const selisihPersen = beratDiserahkan > 0 ? (selisihKg / beratDiserahkan) * 100 : 0;
-  const selisihMelebihiBatas = selisihPersen > OPERASI.batasSelisihTimbangPersen;
+  // Keputusan usulan ahli gizi
+  const handleApproveProposal = () => {
+    setRejectFormOpen(false);
+    setRejectError('');
+    setDemoState((prev) => ({
+      ...prev,
+      proposalDecision: {
+        status: 'approved',
+        reason: '',
+        updatedAt: new Date().toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+      },
+    }));
+  };
 
-  const isApproved = proposalDecision === 'approved';
+  const handleOpenRejectForm = () => {
+    setRejectFormOpen(true);
+    setRejectReasonDraft(
+      proposalDecision.status === 'rejected' ? proposalDecision.reason : rejectReasonDraft
+    );
+    setRejectError('');
+  };
+
+  const handleSubmitReject = () => {
+    const trimmed = rejectReasonDraft.trim();
+    if (!trimmed) {
+      setRejectError('Alasan penolakan wajib diisi.');
+      return;
+    }
+    setRejectError('');
+    setRejectFormOpen(false);
+    setDemoState((prev) => ({
+      ...prev,
+      proposalDecision: {
+        status: 'rejected',
+        reason: trimmed,
+        updatedAt: new Date().toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+      },
+    }));
+  };
+
+  // Validasi dan simpan serah terima mitra
+  const handleSaveHandover = () => {
+    setMitraSavedMsg('');
+    if (!serahValid) {
+      setMitraError('Berat diserahkan harus lebih dari 0 kg.');
+      return;
+    }
+    if (!terimaValid) {
+      setMitraError('Berat diterima tidak boleh negatif.');
+      return;
+    }
+    if (selisihMelebihiBatas && !catatanPengawas.trim()) {
+      setMitraError(
+        `Selisih di atas ${OPERASI.batasSelisihTimbangPersen}% tidak dapat disimpan sebelum ditimbang ulang atau diberi catatan pengawas.`
+      );
+      return;
+    }
+
+    setMitraError('');
+    const savedAt = new Date().toLocaleTimeString('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+    setDemoState((prev) => ({
+      ...prev,
+      handover: {
+        diserahkanKg: parsedSerah,
+        diterimaKg: parsedTerima,
+        selisihPersen: Number(selisihPersen.toFixed(1)),
+        catatanPengawas: catatanPengawas.trim(),
+        savedAt,
+      },
+    }));
+
+    setMitraSavedMsg(
+      selisihMelebihiBatas
+        ? `Berita acara disimpan dengan catatan pengawas (${savedAt}).`
+        : `Berita acara serah terima tersimpan (${savedAt}).`
+    );
+  };
+
+  const handleReweigh = () => {
+    setMitraError('');
+    setMitraSavedMsg('');
+    serahInputRef.current?.focus();
+    serahInputRef.current?.select();
+  };
+
+  // Atur ulang seluruh data demo ke kondisi awal
+  const handleConfirmReset = () => {
+    const fresh = resetDemoState();
+    setDemoState(fresh);
+    setBeratKg(0);
+    setFotoLampiran(false);
+    setSekolah(SEKOLAH_OPTIONS[0]);
+    setKomponen('Sayur bening');
+    setRejectFormOpen(false);
+    setRejectReasonDraft('');
+    setRejectError('');
+    setSerahInput(String(fresh.handover.diserahkanKg));
+    setTerimaInput(String(fresh.handover.diterimaKg));
+    setCatatanPengawas('');
+    setMitraError('');
+    setMitraSavedMsg('');
+    setResetConfirmOpen(false);
+    showPetugasNotif('Data demo telah dikembalikan ke kondisi awal.');
+  };
+
+  const isApproved = proposalDecision.status === 'approved';
   const sayurVal = isApproved
     ? DATA_CONTOH.komponen.sayurBeningSetelahSetujuPersen
     : DATA_CONTOH.komponen.sayurBeningAwalPersen;
@@ -159,38 +338,49 @@ export const DemoPage: React.FC = () => {
       {/* 2. RUANG DEMO INTERAKTIF */}
       <section className="py-20 bg-surface-white border-b border-outline">
         <div className="max-w-[1200px] mx-auto px-6 flex flex-col gap-8">
-          {/* Tab Peran */}
-          <div
-            role="tablist"
-            aria-label="Pilih peran demo NolSisa"
-            className="inline-flex self-start flex-wrap items-center gap-2 p-1.5 rounded-full bg-surface-card border border-outline"
-          >
-            {(
-              [
-                { id: 'petugas', label: 'Petugas dapur' },
-                { id: 'ahli-gizi', label: 'Ahli gizi' },
-                { id: 'mitra', label: 'Mitra' },
-                { id: 'yayasan', label: 'Yayasan' },
-              ] as const
-            ).map((tab) => {
-              const selected = role === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => setRole(tab.id)}
-                  className={`px-6 py-2.5 rounded-full font-label text-label-lg transition-colors duration-state-change whitespace-nowrap cursor-pointer ${
-                    selected
-                      ? 'bg-primary text-on-primary shadow-sm'
-                      : 'text-on-surface hover:bg-surface-white'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+          {/* Baris Tab Peran + Tombol Atur Ulang Data Demo */}
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div
+              role="tablist"
+              aria-label="Pilih peran demo NolSisa"
+              className="inline-flex flex-wrap items-center gap-2 p-1.5 rounded-full bg-surface-card border border-outline"
+            >
+              {(
+                [
+                  { id: 'petugas', label: 'Petugas dapur' },
+                  { id: 'ahli-gizi', label: 'Ahli gizi' },
+                  { id: 'mitra', label: 'Mitra' },
+                  { id: 'yayasan', label: 'Yayasan' },
+                ] as const
+              ).map((tab) => {
+                const selected = role === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setRole(tab.id)}
+                    className={`px-6 py-2.5 rounded-full font-label text-label-lg transition-colors duration-state-change whitespace-nowrap cursor-pointer ${
+                      selected
+                        ? 'bg-primary text-on-primary shadow-sm'
+                        : 'text-on-surface hover:bg-surface-white'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setResetConfirmOpen(true)}
+              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-md bg-surface-white border border-outline text-on-surface-muted hover:text-status-warn hover:border-status-warn font-label text-label-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <RotateCcw className="w-4 h-4" aria-hidden="true" />
+              <span>Atur ulang data demo</span>
+            </button>
           </div>
 
           {/* Bingkai Aplikasi Demo */}
@@ -282,7 +472,7 @@ export const DemoPage: React.FC = () => {
                     <div className="flex flex-wrap items-center gap-2.5">
                       <button
                         type="button"
-                        onClick={() => setOfflineMode((prev) => !prev)}
+                        onClick={handleToggleOfflineMode}
                         className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full border font-label text-label-sm cursor-pointer ${
                           offlineMode
                             ? 'bg-surface-card border-primary text-primary'
@@ -299,8 +489,15 @@ export const DemoPage: React.FC = () => {
                       {pendingSyncCount > 0 && (
                         <button
                           type="button"
+                          disabled={offlineMode}
+                          aria-disabled={offlineMode}
+                          title={
+                            offlineMode
+                              ? 'Nyalakan mode daring untuk menyinkronkan catatan'
+                              : 'Sinkronkan antrean sekarang'
+                          }
                           onClick={handleSyncEntries}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-accent text-on-accent font-label text-label-sm hover:opacity-90 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-accent text-on-accent font-label text-label-sm transition-opacity enabled:hover:opacity-90 enabled:cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Sinkronkan ({pendingSyncCount})</span>
@@ -361,27 +558,35 @@ export const DemoPage: React.FC = () => {
                           >
                             Bacaan timbangan
                           </label>
-                          <span className="font-headline text-headline-sm text-primary tabular-nums">
+                          <span
+                            data-testid="bacaan-timbangan"
+                            className="font-headline text-headline-sm text-primary tabular-nums"
+                          >
                             {formatDesimal(beratKg)} kg
                           </span>
                         </div>
                         <input
                           id="demo-berat"
                           type="range"
-                          min={0.5}
+                          min={0}
                           max={10}
                           step={0.1}
                           value={beratKg}
                           onChange={(e) => setBeratKg(Number(e.target.value))}
                           className="w-full accent-primary cursor-pointer"
                         />
+                        <div className="flex justify-between font-label text-label-sm text-on-surface-muted tabular-nums">
+                          <span>0 kg</span>
+                          <span>10 kg</span>
+                        </div>
                       </div>
 
                       <div className="flex flex-col gap-2.5 pt-1">
                         <button
                           type="button"
+                          disabled={beratKg <= 0}
                           onClick={handleSaveEntry}
-                          className="w-full min-h-[48px] px-4 py-2.5 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors cursor-pointer"
+                          className="w-full min-h-[48px] px-4 py-2.5 rounded-md bg-primary text-on-primary font-label text-label-lg transition-colors enabled:hover:bg-primary-hover enabled:cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           Simpan &amp; tare
                         </button>
@@ -395,7 +600,9 @@ export const DemoPage: React.FC = () => {
                           }`}
                         >
                           <Camera className="w-4 h-4" aria-hidden="true" />
-                          <span>{fotoLampiran ? 'Foto bukti terlampir' : 'Lampirkan foto bukti'}</span>
+                          <span>
+                            {fotoLampiran ? 'Foto bukti terlampir' : 'Lampirkan foto bukti'}
+                          </span>
                         </button>
                       </div>
 
@@ -410,7 +617,7 @@ export const DemoPage: React.FC = () => {
                     </div>
 
                     <div className="md:col-span-7 flex flex-col gap-4">
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-4">
                         <h3 className="font-label text-label-lg text-on-surface">
                           Catatan timbang hari ini ({entries.length})
                         </h3>
@@ -446,7 +653,8 @@ export const DemoPage: React.FC = () => {
                                   colSpan={5}
                                   className="px-4 py-6 text-center font-body text-body-md text-on-surface-muted"
                                 >
-                                  Belum ada catatan timbang. Tekan Simpan &amp; tare untuk menambahkan.
+                                  Belum ada catatan timbang. Geser timbangan lalu tekan Simpan &amp;
+                                  tare.
                                 </td>
                               </tr>
                             ) : (
@@ -457,6 +665,7 @@ export const DemoPage: React.FC = () => {
                                     <span className="block text-on-surface-muted font-normal">
                                       {entry.waktu}
                                       {entry.foto ? ' · Ada foto' : ''}
+                                      {entry.isDefault ? ' · Contoh' : ''}
                                     </span>
                                   </td>
                                   <td className="px-4 py-3 font-body text-body-md text-on-surface">
@@ -513,23 +722,18 @@ export const DemoPage: React.FC = () => {
                     </span>
                   </div>
 
+                  {/* Metrik ringkas 18%, -4 poin, 92 kg, 0 kg tetap angka contoh */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                     <div className="bg-surface-card border border-outline rounded-md p-4">
                       <p className="font-label text-label-sm text-on-surface-muted">Tingkat sisa</p>
                       <p className="font-headline text-headline-sm text-on-surface tabular-nums mt-1">
-                        {isApproved
-                          ? DATA_CONTOH.tingkatSisaSetelahSetujuPersen
-                          : DATA_CONTOH.tingkatSisaAwalPersen}
-                        %
+                        {DATA_CONTOH.tingkatSisaAwalPersen}%
                       </p>
                     </div>
                     <div className="bg-surface-card border border-outline rounded-md p-4">
                       <p className="font-label text-label-sm text-on-surface-muted">Banding awal</p>
                       <p className="font-headline text-headline-sm text-on-surface tabular-nums mt-1">
-                        {isApproved
-                          ? DATA_CONTOH.selisihSetelahSetujuPoin
-                          : DATA_CONTOH.selisihAwalPoin}{' '}
-                        poin
+                        {DATA_CONTOH.selisihAwalPoin} poin
                       </p>
                     </div>
                     <div className="bg-surface-card border border-outline rounded-md p-4">
@@ -630,35 +834,88 @@ export const DemoPage: React.FC = () => {
                           Ganti sayur bening dengan tumis buncis-wortel (gizi setara)
                         </p>
                         <p className="font-label text-label-sm text-on-surface-muted">
-                          {proposalDecision === 'approved'
-                            ? `Disetujui untuk siklus berikutnya (proyeksi turun ke ${DATA_CONTOH.komponen.sayurBeningSetelahSetujuPersen}%).`
-                            : proposalDecision === 'rejected'
-                              ? 'Usulan ditolak. Menu sayur bening tetap dipertahankan.'
+                          {proposalDecision.status === 'approved'
+                            ? `Disetujui untuk siklus berikutnya${
+                                proposalDecision.updatedAt ? ` (${proposalDecision.updatedAt})` : ''
+                              }.`
+                            : proposalDecision.status === 'rejected'
+                              ? `Ditolak${
+                                  proposalDecision.updatedAt
+                                    ? ` (${proposalDecision.updatedAt})`
+                                    : ''
+                                }: ${proposalDecision.reason}`
                               : `Ditandai di ${DATA_CONTOH.sekolahDitandai} dari ${DATA_CONTOH.jumlahSekolah} sekolah, dua siklus menu.`}
                         </p>
                       </div>
+
+                      {rejectFormOpen && (
+                        <div className="flex flex-col gap-2 bg-surface-white border border-outline rounded-md p-3">
+                          <label
+                            htmlFor="reject-reason"
+                            className="font-label text-label-sm text-on-surface"
+                          >
+                            Alasan penolakan *
+                          </label>
+                          <textarea
+                            id="reject-reason"
+                            rows={2}
+                            value={rejectReasonDraft}
+                            onChange={(e) => {
+                              setRejectReasonDraft(e.target.value);
+                              if (rejectError) setRejectError('');
+                            }}
+                            placeholder="Tuliskan alasan mengapa menu tidak diganti"
+                            className="w-full px-3 py-2 rounded-md bg-surface border border-outline text-on-surface font-body text-label-md placeholder:text-on-surface-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+                          />
+                          {rejectError && (
+                            <p role="alert" className="font-label text-label-sm text-status-warn">
+                              {rejectError}
+                            </p>
+                          )}
+                          <div className="flex items-center gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={handleSubmitReject}
+                              className="px-3.5 py-1.5 rounded-md bg-status-warn text-on-status-warn font-label text-label-sm hover:opacity-90 cursor-pointer"
+                            >
+                              Simpan penolakan
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setRejectFormOpen(false);
+                                setRejectError('');
+                              }}
+                              className="px-3.5 py-1.5 rounded-md bg-surface border border-outline text-on-surface font-label text-label-sm hover:bg-surface-card cursor-pointer"
+                            >
+                              Batal
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
                       <div className="flex flex-wrap items-center gap-2.5">
                         <button
                           type="button"
-                          onClick={() => setProposalDecision('approved')}
+                          onClick={handleApproveProposal}
                           className={`px-4 py-2 rounded-md font-label text-label-md cursor-pointer ${
-                            proposalDecision === 'approved'
+                            proposalDecision.status === 'approved'
                               ? 'bg-status-ok text-on-status-ok'
                               : 'bg-primary text-on-primary hover:bg-primary-hover'
                           }`}
                         >
-                          {proposalDecision === 'approved' ? 'Disetujui' : 'Setujui'}
+                          {proposalDecision.status === 'approved' ? 'Disetujui' : 'Setujui'}
                         </button>
                         <button
                           type="button"
-                          onClick={() => setProposalDecision('rejected')}
+                          onClick={handleOpenRejectForm}
                           className={`px-4 py-2 rounded-md border font-label text-label-md cursor-pointer ${
-                            proposalDecision === 'rejected'
+                            proposalDecision.status === 'rejected'
                               ? 'bg-status-warn-bg border-status-warn text-status-warn'
                               : 'bg-surface-white border-outline text-on-surface hover:bg-surface'
                           }`}
                         >
-                          {proposalDecision === 'rejected' ? 'Ditolak' : 'Tolak'}
+                          {proposalDecision.status === 'rejected' ? 'Ditolak' : 'Tolak'}
                         </button>
                         <button
                           type="button"
@@ -668,6 +925,76 @@ export const DemoPage: React.FC = () => {
                           Lihat perhitungan
                         </button>
                       </div>
+                    </div>
+                  </div>
+
+                  {/* Tabel Catatan Terbaru (hanya catatan yang sudah terkirim) */}
+                  <div className="flex flex-col gap-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="font-label text-label-lg text-on-surface">
+                        Catatan terbaru ({syncedEntries.length})
+                      </h3>
+                      <p className="font-label text-label-sm text-on-surface-muted">
+                        Hanya menampilkan catatan yang sudah terkirim
+                      </p>
+                    </div>
+                    <div className="bg-surface-white border border-outline rounded-md overflow-x-auto">
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="bg-surface-card border-b border-outline">
+                            <th scope="col" className="px-4 py-3 font-label text-label-sm text-on-surface">
+                              Sekolah
+                            </th>
+                            <th scope="col" className="px-4 py-3 font-label text-label-sm text-on-surface">
+                              Komponen
+                            </th>
+                            <th scope="col" className="px-4 py-3 font-label text-label-sm text-on-surface">
+                              Berat sisa
+                            </th>
+                            <th scope="col" className="px-4 py-3 font-label text-label-sm text-on-surface">
+                              Tingkat sisa
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-outline-subtle">
+                          {syncedEntries.length === 0 ? (
+                            <tr>
+                              <td
+                                colSpan={4}
+                                className="px-4 py-6 text-center font-body text-body-md text-on-surface-muted"
+                              >
+                                Belum ada catatan terkirim. Nyalakan mode daring di tab Petugas
+                                dapur untuk menyinkronkan catatan.
+                              </td>
+                            </tr>
+                          ) : (
+                            syncedEntries.map((entry) => {
+                              const tingkat = Math.round(computeTingkatSisa(entry));
+                              const overLimit = tingkat > RUMUS_SISA.batasPenandaanPersen;
+                              return (
+                                <tr key={entry.id}>
+                                  <td className="px-4 py-3 font-label text-label-sm text-on-surface">
+                                    {entry.sekolah}
+                                  </td>
+                                  <td className="px-4 py-3 font-body text-body-md text-on-surface">
+                                    {entry.komponen}
+                                  </td>
+                                  <td className="px-4 py-3 font-body text-body-md text-on-surface tabular-nums whitespace-nowrap">
+                                    {formatDesimal(entry.beratKg)} kg
+                                  </td>
+                                  <td
+                                    className={`px-4 py-3 font-label text-label-md tabular-nums whitespace-nowrap ${
+                                      overLimit ? 'text-status-warn' : 'text-on-surface'
+                                    }`}
+                                  >
+                                    {tingkat}%
+                                  </td>
+                                </tr>
+                              );
+                            })
+                          )}
+                        </tbody>
+                      </table>
                     </div>
                   </div>
                 </>
@@ -686,24 +1013,26 @@ export const DemoPage: React.FC = () => {
                         sebelum imbalan dibayar.
                       </p>
                     </div>
-                    <span
-                      role="status"
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border font-label text-label-md ${
-                        selisihMelebihiBatas
-                          ? 'bg-status-warn-bg border-status-warn text-status-warn'
-                          : 'bg-surface-white border-status-ok text-status-ok'
-                      }`}
-                    >
-                      {selisihMelebihiBatas ? (
-                        <AlertTriangle className="w-4 h-4" aria-hidden="true" />
-                      ) : (
-                        <Check className="w-4 h-4" aria-hidden="true" />
-                      )}
-                      <span>
-                        Selisih {formatDesimal(selisihPersen)}%,{' '}
-                        {selisihMelebihiBatas ? 'perlu diperiksa' : 'sesuai'}
+                    {serahValid && terimaValid && (
+                      <span
+                        role="status"
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border font-label text-label-md ${
+                          selisihMelebihiBatas
+                            ? 'bg-status-warn-bg border-status-warn text-status-warn'
+                            : 'bg-surface-white border-status-ok text-status-ok'
+                        }`}
+                      >
+                        {selisihMelebihiBatas ? (
+                          <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+                        ) : (
+                          <Check className="w-4 h-4" aria-hidden="true" />
+                        )}
+                        <span>
+                          Selisih {formatDesimal(selisihPersen)}%,{' '}
+                          {selisihMelebihiBatas ? 'perlu diperiksa' : 'sesuai'}
+                        </span>
                       </span>
-                    </span>
+                    )}
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -717,15 +1046,17 @@ export const DemoPage: React.FC = () => {
                       <div className="flex items-center gap-3">
                         <Scale className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
                         <input
+                          ref={serahInputRef}
                           id="mitra-serah"
                           type="number"
-                          min={0}
-                          max={200}
+                          min={0.1}
+                          max={500}
                           step={0.1}
-                          value={beratDiserahkan}
+                          value={serahInput}
                           onChange={(e) => {
-                            setBeratDiserahkan(Math.max(0, Number(e.target.value)));
-                            setMitraStatusTersimpan(false);
+                            setSerahInput(e.target.value);
+                            setMitraError('');
+                            setMitraSavedMsg('');
                           }}
                           className="w-full min-h-[48px] px-4 py-2 rounded-md bg-surface-white border border-outline font-headline text-headline-sm text-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-primary"
                         />
@@ -745,12 +1076,13 @@ export const DemoPage: React.FC = () => {
                           id="mitra-terima"
                           type="number"
                           min={0}
-                          max={200}
+                          max={500}
                           step={0.1}
-                          value={beratDiterima}
+                          value={terimaInput}
                           onChange={(e) => {
-                            setBeratDiterima(Math.max(0, Number(e.target.value)));
-                            setMitraStatusTersimpan(false);
+                            setTerimaInput(e.target.value);
+                            setMitraError('');
+                            setMitraSavedMsg('');
                           }}
                           className="w-full min-h-[48px] px-4 py-2 rounded-md bg-surface-white border border-outline font-headline text-headline-sm text-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-primary"
                         />
@@ -758,20 +1090,89 @@ export const DemoPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-4 bg-surface border border-outline rounded-md p-5">
-                    <p className="font-body text-body-md text-on-surface">
-                      Selisih mutlak:{' '}
-                      <strong className="tabular-nums">{formatDesimal(selisihKg)} kg</strong> (
-                      <strong className="tabular-nums">{formatDesimal(selisihPersen)}%</strong> dari
-                      berat serah).
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setMitraStatusTersimpan(true)}
-                      className="inline-flex items-center justify-center min-h-[44px] px-6 py-2 rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover cursor-pointer"
+                  {selisihMelebihiBatas && (
+                    <div className="bg-status-warn-bg border border-status-warn rounded-md p-4 flex flex-col gap-2">
+                      <label
+                        htmlFor="mitra-catatan-pengawas"
+                        className="font-label text-label-md text-status-warn"
+                      >
+                        Catatan pengawas (wajib jika selisih di atas{' '}
+                        {OPERASI.batasSelisihTimbangPersen}%)
+                      </label>
+                      <textarea
+                        id="mitra-catatan-pengawas"
+                        rows={2}
+                        value={catatanPengawas}
+                        onChange={(e) => {
+                          setCatatanPengawas(e.target.value);
+                          setMitraError('');
+                          setMitraSavedMsg('');
+                        }}
+                        placeholder="Tuliskan hasil pemeriksaan pengawas atau alasan selisih berat"
+                        className="w-full px-3 py-2 rounded-md bg-surface-white border border-outline text-on-surface font-body text-body-md placeholder:text-on-surface-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+                      />
+                    </div>
+                  )}
+
+                  {mitraError && (
+                    <p
+                      role="alert"
+                      className="font-label text-label-md text-status-warn bg-status-warn-bg border border-status-warn rounded-md px-4 py-3"
                     >
-                      {mitraStatusTersimpan ? 'Berita acara tercatat' : 'Simpan serah terima'}
-                    </button>
+                      {mitraError}
+                    </p>
+                  )}
+
+                  {mitraSavedMsg && (
+                    <p
+                      role="status"
+                      className="font-label text-label-md text-status-ok bg-status-ok-bg border border-status-ok rounded-md px-4 py-3"
+                    >
+                      {mitraSavedMsg}
+                    </p>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-4 bg-surface border border-outline rounded-md p-5">
+                    <div className="flex flex-col gap-1">
+                      <p className="font-body text-body-md text-on-surface">
+                        Selisih mutlak:{' '}
+                        <strong className="tabular-nums">{formatDesimal(selisihKg)} kg</strong> (
+                        <strong className="tabular-nums">{formatDesimal(selisihPersen)}%</strong>{' '}
+                        dari berat serah).
+                      </p>
+                      {handover.savedAt && (
+                        <p className="font-label text-label-sm text-on-surface-muted">
+                          Tersimpan terakhir ({handover.savedAt}):{' '}
+                          {formatDesimal(handover.diserahkanKg)} kg →{' '}
+                          {formatDesimal(handover.diterimaKg)} kg (selisih{' '}
+                          {formatDesimal(handover.selisihPersen)}%)
+                          {handover.catatanPengawas ? ` · Catatan: ${handover.catatanPengawas}` : ''}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      {selisihMelebihiBatas && (
+                        <button
+                          type="button"
+                          onClick={handleReweigh}
+                          className="inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-md bg-surface-white border border-primary text-primary font-label text-label-md hover:bg-surface-card cursor-pointer"
+                        >
+                          Timbang ulang
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        disabled={
+                          !serahValid ||
+                          !terimaValid ||
+                          (selisihMelebihiBatas && !catatanPengawas.trim())
+                        }
+                        onClick={handleSaveHandover}
+                        className="inline-flex items-center justify-center min-h-[44px] px-6 py-2 rounded-md bg-primary text-on-primary font-label text-label-md transition-colors enabled:hover:bg-primary-hover enabled:cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        Simpan serah terima
+                      </button>
+                    </div>
                   </div>
                 </>
               )}
@@ -784,7 +1185,8 @@ export const DemoPage: React.FC = () => {
                       Semua Dapur &amp; Rekap Bulanan
                     </h2>
                     <p className="font-label text-label-md text-on-surface-muted">
-                      {DATA_CONTOH.laporanBulanan.hariLayanan} hari layanan · contoh data
+                      Dapur Contoh A · {DATA_CONTOH.laporanBulanan.hariLayanan} hari layanan ·
+                      contoh data
                     </p>
                   </div>
 
@@ -794,8 +1196,13 @@ export const DemoPage: React.FC = () => {
                         Total timbangan
                       </p>
                       <p className="font-headline text-headline-sm text-on-surface tabular-nums mt-1">
-                        {formatDesimal(DATA_CONTOH.laporanBulanan.totalTimbanganKg)} kg
+                        {formatDesimal(dapurATotalKg)} kg
                       </p>
+                      {extraSyncedKg > 0 && (
+                        <p className="font-label text-label-sm text-primary mt-1 tabular-nums">
+                          Belum dijemput: {formatDesimal(extraSyncedKg)} kg
+                        </p>
+                      )}
                     </div>
                     <div className="bg-surface-card border border-outline rounded-md p-4">
                       <p className="font-label text-label-sm text-on-surface-muted">
@@ -832,39 +1239,48 @@ export const DemoPage: React.FC = () => {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-outline-subtle">
-                        {DATA_CONTOH.daftarDapur.map((d) => (
-                          <tr
-                            key={d.nama}
-                            className={d.status === 'cek' ? 'bg-surface-card' : undefined}
-                          >
-                            <td className="px-5 py-3.5 font-label text-label-md text-on-surface">
-                              {d.nama}
-                            </td>
-                            <td className="px-5 py-3.5 font-body text-body-md text-on-surface tabular-nums">
-                              {d.totalKg} kg
-                            </td>
-                            <td
-                              className={`px-5 py-3.5 font-body text-body-md tabular-nums ${
-                                d.status === 'cek' ? 'text-status-warn' : 'text-on-surface'
-                              }`}
+                        {DATA_CONTOH.daftarDapur.map((d) => {
+                          const isDapurA = d.nama === 'Dapur Contoh A';
+                          const totalDisplay = isDapurA ? dapurATotalKg : d.totalKg;
+                          return (
+                            <tr
+                              key={d.nama}
+                              className={d.status === 'cek' ? 'bg-surface-card' : undefined}
                             >
-                              {formatDesimal(d.selisihPersen)}%
-                            </td>
-                            <td className="px-5 py-3.5">
-                              {d.status === 'sesuai' ? (
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-white border border-status-ok text-status-ok font-label text-label-sm">
-                                  <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                                  <span>Sesuai</span>
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-white border border-status-warn text-status-warn font-label text-label-sm">
-                                  <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
-                                  <span>Perlu dicek</span>
-                                </span>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
+                              <td className="px-5 py-3.5 font-label text-label-md text-on-surface">
+                                {d.nama}
+                                {isDapurA && extraSyncedKg > 0 && (
+                                  <span className="block font-label text-label-sm text-primary font-normal tabular-nums">
+                                    Belum dijemput: {formatDesimal(extraSyncedKg)} kg
+                                  </span>
+                                )}
+                              </td>
+                              <td className="px-5 py-3.5 font-body text-body-md text-on-surface tabular-nums whitespace-nowrap">
+                                {formatDesimal(totalDisplay)} kg
+                              </td>
+                              <td
+                                className={`px-5 py-3.5 font-body text-body-md tabular-nums whitespace-nowrap ${
+                                  d.status === 'cek' ? 'text-status-warn' : 'text-on-surface'
+                                }`}
+                              >
+                                {formatDesimal(d.selisihPersen)}%
+                              </td>
+                              <td className="px-5 py-3.5">
+                                {d.status === 'sesuai' ? (
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-white border border-status-ok text-status-ok font-label text-label-sm">
+                                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                                    <span>Sesuai</span>
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-white border border-status-warn text-status-warn font-label text-label-sm">
+                                    <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                                    <span>Perlu dicek</span>
+                                  </span>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
@@ -896,6 +1312,57 @@ export const DemoPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* Modal Konfirmasi Atur Ulang Data Demo */}
+      {resetConfirmOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-surface/50 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="reset-demo-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setResetConfirmOpen(false);
+          }}
+        >
+          <div className="bg-surface-white border border-outline rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div className="bg-surface-card border-b border-outline px-6 py-4 flex items-center justify-between gap-4">
+              <h2 id="reset-demo-title" className="font-headline text-headline-sm text-primary">
+                Atur ulang data demo?
+              </h2>
+              <button
+                type="button"
+                onClick={() => setResetConfirmOpen(false)}
+                aria-label="Tutup konfirmasi"
+                className="w-9 h-9 rounded-md bg-surface-white border border-outline text-on-surface flex items-center justify-center hover:bg-surface cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="p-6 flex flex-col gap-5">
+              <p className="font-body text-body-md text-on-surface">
+                Semua catatan timbang baru, keputusan usulan, dan serah terima tersimpan di
+                peramban ini akan dikembalikan ke data contoh awal.
+              </p>
+              <div className="flex flex-wrap items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setResetConfirmOpen(false)}
+                  className="inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-md bg-surface-white border border-outline text-on-surface font-label text-label-md hover:bg-surface-card cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmReset}
+                  className="inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-md bg-status-warn text-on-status-warn font-label text-label-md hover:opacity-90 cursor-pointer"
+                >
+                  Ya, atur ulang
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <CalculationModal open={calcOpen} onClose={() => setCalcOpen(false)} />
     </div>

@@ -86,7 +86,7 @@ export const TentangPage: React.FC = () => {
           </div>
 
           <div className="bg-surface-white border border-outline rounded-lg p-6 md:p-10 shadow-sm">
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-6 items-end">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-6 items-stretch">
               {RENCANA_LIMA_TAHUN.map((plan) => {
                 const heightPx = Math.max(18, Math.round((plan.sppg / maxSppg) * 224));
                 const widthPct = Math.max(8, Math.round((plan.sppg / maxSppg) * 100));

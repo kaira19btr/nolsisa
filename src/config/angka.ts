@@ -40,13 +40,13 @@ export const HARGA = {
   /** Batas input kalkulator biaya di halaman Harga. */
   batasKalkulator: {
     dapurMin: 1,
-    dapurMax: 100,
+    dapurMax: 600,
     dapurAwal: 1,
     sisaMinKg: 10,
     sisaMaxKg: 90,
     sisaAwalKg: 30,
     hariMin: 1,
-    hariMax: 31,
+    hariMax: 26,
     hariAwal: 20,
   },
 } as const;
@@ -188,8 +188,8 @@ export const DATA_CONTOH = {
   laporanBulanan: {
     hariLayanan: 20,
     totalTimbanganKg: 360.0,
-    diterimaMitraKg: 356.4,
-    selisihPersen: 1.0,
+    diterimaMitraKg: 354.2,
+    selisihPersen: 1.6,
     maggotKg: 290.4,
     maggotPersen: 80.7,
     komposKg: 66.0,
@@ -199,9 +199,23 @@ export const DATA_CONTOH = {
   },
   daftarDapur: [
     { nama: 'Dapur Contoh A', totalKg: 360, selisihPersen: 1.6, status: 'sesuai' as const },
-    { nama: 'Dapur Contoh B', totalKg: 420, selisihPersen: 6.4, status: 'cek' as const },
+    { nama: 'Dapur Contoh B', totalKg: 420, selisihPersen: 8.6, status: 'cek' as const },
     { nama: 'Dapur Contoh C', totalKg: 340, selisihPersen: 0.9, status: 'sesuai' as const },
   ],
+  /** Jumlah porsi standar per sekolah untuk perhitungan tingkat sisa di demo. */
+  porsiPerSekolah: {
+    'SDN Contoh 1': 200,
+    'SDN Contoh 2': 180,
+    'SDN Contoh 3': 150,
+    'SMPN Contoh 1': 240,
+  } as Record<string, number>,
+  /** Berat standar per porsi (gram) untuk setiap komponen menu di demo. */
+  beratStandarGram: {
+    Nasi: 150,
+    'Ikan pindang': 50,
+    'Sayur bening': 60,
+    'Buah potong': 75,
+  } as Record<string, number>,
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -276,10 +290,29 @@ export function formatRupiah(n: number): string {
   return `Rp${formatRibuan(n)}`;
 }
 
-/** Memformat angka desimal dengan koma (contoh: 75.3 -> "75,3"). */
+/** Memformat angka desimal dengan pemisah ribuan titik dan koma desimal (contoh: 1800 -> "1.800", 6987.6 -> "6.987,6"). */
 export function formatDesimal(n: number, digit = 1): string {
-  const fixed = Number(n.toFixed(digit));
-  return fixed.toString().replace('.', ',');
+  const normalized = Math.abs(n) < 1e-9 ? 0 : n;
+  const fixed = normalized.toFixed(digit);
+  const [intPart, decPart] = fixed.split('.');
+  const intFormatted = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  if (digit === 0 || !decPart || /^0+$/.test(decPart)) {
+    return intFormatted;
+  }
+  const trimmedDec = decPart.replace(/0+$/, '');
+  return `${intFormatted},${trimmedDec}`;
+}
+
+/**
+ * Memformat nilai pangan dari satuan juta rupiah.
+ * Nilai 1.000 juta ke atas otomatis ditulis dalam miliar (contoh: 1500 -> "Rp1,5 miliar").
+ */
+export function formatNilaiPanganDariJuta(nilaiJuta: number): string {
+  const roundedJuta = Math.round(nilaiJuta);
+  if (roundedJuta >= 1000) {
+    return `Rp${formatDesimal(nilaiJuta / 1000, 1)} miliar`;
+  }
+  return `${formatRupiah(roundedJuta)} juta`;
 }
 
 /** Menghitung nilai tingkat sisa (%) dari berat sisa (kg), jumlah porsi, dan berat standar (g). */

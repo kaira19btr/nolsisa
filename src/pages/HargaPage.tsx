@@ -31,12 +31,62 @@ const FAQ_ITEMS = [
   },
 ];
 
+const parseIntegerInRange = (
+  raw: string,
+  min: number,
+  max: number,
+  label: string
+): { value: number | null; error: string } => {
+  const trimmed = raw.trim();
+  if (trimmed === '') {
+    return {
+      value: null,
+      error: `Isi ${label} antara ${min} sampai ${max}.`,
+    };
+  }
+  if (!/^\d+$/.test(trimmed)) {
+    return {
+      value: null,
+      error: `Masukkan angka bulat ${min} sampai ${max}.`,
+    };
+  }
+  const num = Number(trimmed);
+  if (!Number.isFinite(num) || num < min || num > max) {
+    return {
+      value: null,
+      error: `Nilai harus antara ${min} sampai ${max}.`,
+    };
+  }
+  return { value: num, error: '' };
+};
+
 export const HargaPage: React.FC = () => {
-  const [dapur, setDapur] = useState<number>(HARGA.batasKalkulator.dapurAwal);
+  const [dapurInput, setDapurInput] = useState<string>(
+    String(HARGA.batasKalkulator.dapurAwal)
+  );
   const [sisa, setSisa] = useState<number>(HARGA.batasKalkulator.sisaAwalKg);
-  const [hari, setHari] = useState<number>(HARGA.batasKalkulator.hariAwal);
+  const [hariInput, setHariInput] = useState<string>(
+    String(HARGA.batasKalkulator.hariAwal)
+  );
   const [diskon, setDiskon] = useState(false);
   const [openFaq, setOpenFaq] = useState<number[]>([0]);
+
+  const dapurParsed = parseIntegerInRange(
+    dapurInput,
+    HARGA.batasKalkulator.dapurMin,
+    HARGA.batasKalkulator.dapurMax,
+    'jumlah dapur'
+  );
+  const hariParsed = parseIntegerInRange(
+    hariInput,
+    HARGA.batasKalkulator.hariMin,
+    HARGA.batasKalkulator.hariMax,
+    'hari layanan'
+  );
+
+  const dapur = dapurParsed.value ?? 0;
+  const hari = hariParsed.value ?? 0;
+  const adaErrorInput = Boolean(dapurParsed.error || hariParsed.error);
 
   const langgananPerDapur = diskon
     ? Math.round(HARGA.langgananPerBulan * (1 - HARGA.diskonPilotPersen))
@@ -46,6 +96,23 @@ export const HargaPage: React.FC = () => {
   const kuota = dapur * lebihKg * hari * HARGA.tarifKelebihanPerKg;
   const total = langganan + kuota;
   const pasang = dapur * HARGA.pemasanganSekaliBayar;
+
+  const stepInput = (
+    currentRaw: string,
+    delta: number,
+    min: number,
+    max: number,
+    setter: React.Dispatch<React.SetStateAction<string>>
+  ) => {
+    const trimmed = currentRaw.trim();
+    const numeric = /^\d+$/.test(trimmed) ? Number(trimmed) : NaN;
+    if (Number.isNaN(numeric)) {
+      setter(String(min));
+      return;
+    }
+    const next = Math.min(max, Math.max(min, numeric + delta));
+    setter(String(next));
+  };
 
   const toggleFaq = (idx: number) => {
     setOpenFaq((prev) =>
@@ -127,39 +194,70 @@ export const HargaPage: React.FC = () => {
           <div className="bg-surface-white border border-outline rounded-lg shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12">
             {/* Masukan */}
             <div className="lg:col-span-7 p-6 md:p-10 flex flex-col gap-8">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <label htmlFor="calc-dapur" className="font-label text-label-lg text-on-surface">
-                  Jumlah dapur
-                </label>
-                <div className="inline-flex items-center border border-outline rounded-md bg-surface">
-                  <button
-                    type="button"
-                    aria-label="Kurangi jumlah dapur"
-                    onClick={() =>
-                      setDapur((prev) => Math.max(HARGA.batasKalkulator.dapurMin, prev - 1))
-                    }
-                    className="w-12 h-12 flex items-center justify-center font-headline text-headline-sm text-on-surface hover:bg-surface-card rounded-l-md cursor-pointer"
+              <div className="flex flex-col gap-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <label htmlFor="calc-dapur" className="font-label text-label-lg text-on-surface">
+                    Jumlah dapur
+                  </label>
+                  <div
+                    className={`inline-flex items-center border rounded-md bg-surface ${
+                      dapurParsed.error ? 'border-status-warn' : 'border-outline'
+                    }`}
                   >
-                    -
-                  </button>
-                  <input
-                    id="calc-dapur"
-                    type="text"
-                    readOnly
-                    value={dapur}
-                    className="w-16 h-12 text-center border-0 bg-transparent font-headline text-headline-sm text-on-surface tabular-nums focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    aria-label="Tambah jumlah dapur"
-                    onClick={() =>
-                      setDapur((prev) => Math.min(HARGA.batasKalkulator.dapurMax, prev + 1))
-                    }
-                    className="w-12 h-12 flex items-center justify-center font-headline text-headline-sm text-on-surface hover:bg-surface-card rounded-r-md cursor-pointer"
-                  >
-                    +
-                  </button>
+                    <button
+                      type="button"
+                      aria-label="Kurangi jumlah dapur"
+                      onClick={() =>
+                        stepInput(
+                          dapurInput,
+                          -1,
+                          HARGA.batasKalkulator.dapurMin,
+                          HARGA.batasKalkulator.dapurMax,
+                          setDapurInput
+                        )
+                      }
+                      className="w-12 h-12 flex items-center justify-center font-headline text-headline-sm text-on-surface hover:bg-surface-card rounded-l-md cursor-pointer"
+                    >
+                      -
+                    </button>
+                    <input
+                      id="calc-dapur"
+                      type="text"
+                      inputMode="numeric"
+                      aria-invalid={Boolean(dapurParsed.error)}
+                      aria-describedby={dapurParsed.error ? 'calc-dapur-error' : undefined}
+                      value={dapurInput}
+                      placeholder={`${HARGA.batasKalkulator.dapurMin}-${HARGA.batasKalkulator.dapurMax}`}
+                      onChange={(e) => setDapurInput(e.target.value)}
+                      className="w-20 h-12 px-1 text-center border-0 bg-transparent font-headline text-headline-sm text-on-surface tabular-nums placeholder:text-on-surface-muted/40 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                    />
+                    <button
+                      type="button"
+                      aria-label="Tambah jumlah dapur"
+                      onClick={() =>
+                        stepInput(
+                          dapurInput,
+                          1,
+                          HARGA.batasKalkulator.dapurMin,
+                          HARGA.batasKalkulator.dapurMax,
+                          setDapurInput
+                        )
+                      }
+                      className="w-12 h-12 flex items-center justify-center font-headline text-headline-sm text-on-surface hover:bg-surface-card rounded-r-md cursor-pointer"
+                    >
+                      +
+                    </button>
+                  </div>
                 </div>
+                {dapurParsed.error && (
+                  <p
+                    id="calc-dapur-error"
+                    role="alert"
+                    className="font-label text-label-sm text-status-warn sm:text-right"
+                  >
+                    {dapurParsed.error}
+                  </p>
+                )}
               </div>
 
               <div className="flex flex-col gap-3">
@@ -189,39 +287,70 @@ export const HargaPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <label htmlFor="calc-hari" className="font-label text-label-lg text-on-surface">
-                  Hari layanan per bulan
-                </label>
-                <div className="inline-flex items-center border border-outline rounded-md bg-surface">
-                  <button
-                    type="button"
-                    aria-label="Kurangi hari layanan"
-                    onClick={() =>
-                      setHari((prev) => Math.max(HARGA.batasKalkulator.hariMin, prev - 1))
-                    }
-                    className="w-12 h-12 flex items-center justify-center font-headline text-headline-sm text-on-surface hover:bg-surface-card rounded-l-md cursor-pointer"
+              <div className="flex flex-col gap-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <label htmlFor="calc-hari" className="font-label text-label-lg text-on-surface">
+                    Hari layanan per bulan
+                  </label>
+                  <div
+                    className={`inline-flex items-center border rounded-md bg-surface ${
+                      hariParsed.error ? 'border-status-warn' : 'border-outline'
+                    }`}
                   >
-                    -
-                  </button>
-                  <input
-                    id="calc-hari"
-                    type="text"
-                    readOnly
-                    value={hari}
-                    className="w-16 h-12 text-center border-0 bg-transparent font-headline text-headline-sm text-on-surface tabular-nums focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    aria-label="Tambah hari layanan"
-                    onClick={() =>
-                      setHari((prev) => Math.min(HARGA.batasKalkulator.hariMax, prev + 1))
-                    }
-                    className="w-12 h-12 flex items-center justify-center font-headline text-headline-sm text-on-surface hover:bg-surface-card rounded-r-md cursor-pointer"
-                  >
-                    +
-                  </button>
+                    <button
+                      type="button"
+                      aria-label="Kurangi hari layanan"
+                      onClick={() =>
+                        stepInput(
+                          hariInput,
+                          -1,
+                          HARGA.batasKalkulator.hariMin,
+                          HARGA.batasKalkulator.hariMax,
+                          setHariInput
+                        )
+                      }
+                      className="w-12 h-12 flex items-center justify-center font-headline text-headline-sm text-on-surface hover:bg-surface-card rounded-l-md cursor-pointer"
+                    >
+                      -
+                    </button>
+                    <input
+                      id="calc-hari"
+                      type="text"
+                      inputMode="numeric"
+                      aria-invalid={Boolean(hariParsed.error)}
+                      aria-describedby={hariParsed.error ? 'calc-hari-error' : undefined}
+                      value={hariInput}
+                      placeholder={`${HARGA.batasKalkulator.hariMin}-${HARGA.batasKalkulator.hariMax}`}
+                      onChange={(e) => setHariInput(e.target.value)}
+                      className="w-20 h-12 px-1 text-center border-0 bg-transparent font-headline text-headline-sm text-on-surface tabular-nums placeholder:text-on-surface-muted/40 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                    />
+                    <button
+                      type="button"
+                      aria-label="Tambah hari layanan"
+                      onClick={() =>
+                        stepInput(
+                          hariInput,
+                          1,
+                          HARGA.batasKalkulator.hariMin,
+                          HARGA.batasKalkulator.hariMax,
+                          setHariInput
+                        )
+                      }
+                      className="w-12 h-12 flex items-center justify-center font-headline text-headline-sm text-on-surface hover:bg-surface-card rounded-r-md cursor-pointer"
+                    >
+                      +
+                    </button>
+                  </div>
                 </div>
+                {hariParsed.error && (
+                  <p
+                    id="calc-hari-error"
+                    role="alert"
+                    className="font-label text-label-sm text-status-warn sm:text-right"
+                  >
+                    {hariParsed.error}
+                  </p>
+                )}
               </div>
 
               <div className="flex items-center justify-between gap-4 pt-2 border-t border-outline-subtle">
@@ -295,7 +424,9 @@ export const HargaPage: React.FC = () => {
               </div>
 
               <p className="font-label text-label-sm text-on-surface-muted">
-                Perkiraan, belum termasuk PPN.
+                {adaErrorInput
+                  ? 'Perbaiki nilai masukan di sebelah kiri untuk melihat perkiraan biaya.'
+                  : 'Perkiraan, belum termasuk PPN.'}
               </p>
             </div>
           </div>
